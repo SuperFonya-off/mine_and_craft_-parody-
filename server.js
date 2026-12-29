@@ -60,13 +60,13 @@ setInterval(() => {
   broadcast({ type: 'bossUpdate', boss });
 }, 100);
 
-// HTTP-сервер отдаёт Index.html
+// HTTP-сервер отдаёт index.html
 const server = http.createServer((req, res) => {
-  const filePath = path.join(__dirname, 'Index.html');
+  const filePath = path.join(__dirname, 'index.html');
   fs.readFile(filePath, (err, content) => {
     if (err) {
       res.writeHead(404);
-      return res.end('Index.html not found');
+      return res.end('index.html not found');
     }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(content);
