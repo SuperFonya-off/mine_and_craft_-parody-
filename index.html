@@ -9,140 +9,78 @@
     body { overflow: hidden; background: #78a7ff; font-family: 'Courier New', monospace; color: #fff; }
     canvas { display: block; image-rendering: pixelated; }
 
-    /* Шейдер-оверлей */
-    #shader-fx {
-      position: fixed; inset: 0; pointer-events: none; z-index: 2;
-      transition: background 0.4s, box-shadow 0.4s;
-    }
-    body.shader-nice #shader-fx {
-      background: radial-gradient(circle at 50% 45%, rgba(255,244,214,0.06), rgba(0,0,0,0.22));
-      box-shadow: inset 0 0 90px rgba(0,0,0,0.28);
-    }
-    body.shader-ultra #shader-fx {
-      background: linear-gradient(180deg, rgba(255,190,120,0.10), transparent 45%, rgba(20,40,90,0.14));
-      box-shadow: inset 0 0 130px rgba(0,0,0,0.42);
-    }
+    #shader-fx { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+    body.shader-nice #shader-fx { background: radial-gradient(circle at 50% 45%, rgba(255,244,214,0.06), rgba(0,0,0,0.20)); box-shadow: inset 0 0 90px rgba(0,0,0,0.25); }
+    body.shader-ultra #shader-fx { background: linear-gradient(180deg, rgba(255,190,120,0.10), transparent 45%, rgba(20,40,90,0.14)); box-shadow: inset 0 0 130px rgba(0,0,0,0.40); }
 
-    #hud {
-      position: fixed; inset: 0; pointer-events: none; z-index: 5;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; display: flex; flex-direction: column; justify-content: space-between; }
+    #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; font-weight: bold; color: rgba(255,255,255,0.92); text-shadow: 0 0 2px #000; z-index: 6; pointer-events: none; }
+    #fs-hint { position: fixed; bottom: 6px; right: 8px; font-size: 11px; background: rgba(0,0,0,0.55); padding: 3px 7px; border-radius: 3px; z-index: 8; pointer-events: none; display: none; }
 
-    #crosshair {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      font-size: 26px; font-weight: bold; color: rgba(255,255,255,0.92);
-      text-shadow: 0 0 3px #000; z-index: 6; pointer-events: none;
-    }
+    #top-bar { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 14px; gap: 10px; }
+    .panel { background: rgba(0,0,0,0.52); border: 2px solid rgba(255,255,255,0.18); padding: 6px 10px; font-size: 12px; line-height: 1.45; border-radius: 3px; }
+    #dim-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-weight: bold; background: #16a34a; color: #fff; margin-left: 4px; font-size: 11px; }
 
-    #top-bar {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 12px 16px; gap: 10px;
-    }
-
-    .panel {
-      background: rgba(0, 0, 0, 0.56); border: 2px solid rgba(255,255,255,0.25);
-      padding: 8px 12px; font-size: 12px; line-height: 1.5; border-radius: 4px;
-    }
-
-    #dim-badge {
-      display: inline-block; padding: 1px 6px; border-radius: 3px; font-weight: bold;
-      background: #16a34a; color: #fff; margin-left: 4px;
-    }
-
-    #boss-bar-wrap {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      width: 360px; max-width: 70vw; text-align: center; z-index: 6; pointer-events: none;
-    }
-    #boss-name { font-size: 14px; font-weight: bold; text-shadow: 2px 2px #000; margin-bottom: 4px; color: #e879f9; }
-    #boss-bar-bg { width: 100%; height: 14px; background: rgba(0,0,0,0.75); border: 2px solid #fff; }
+    #boss-bar-wrap { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 340px; max-width: 70vw; text-align: center; z-index: 6; pointer-events: none; }
+    #boss-name { font-size: 13px; font-weight: bold; text-shadow: 2px 2px #000; margin-bottom: 3px; color: #e879f9; }
+    #boss-bar-bg { width: 100%; height: 12px; background: rgba(0,0,0,0.75); border: 2px solid #fff; }
     #boss-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width 0.1s; }
 
-    #bottom-hud {
-      display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 12px;
-    }
-    #hearts { font-size: 18px; text-shadow: 1px 1px #000; letter-spacing: 2px; }
-    #tool-badge { font-size: 12px; background: rgba(0,0,0,0.62); padding: 3px 10px; border: 1px solid #888; border-radius: 3px; }
+    #bottom-hud { display: flex; flex-direction: column; align-items: center; gap: 5px; padding-bottom: 10px; }
+    #hearts { display: flex; gap: 2px; height: 20px; align-items: center; }
+    #hearts canvas { width: 18px; height: 18px; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 #000); }
+    #tool-badge { font-size: 11px; background: rgba(0,0,0,0.6); padding: 2px 9px; border: 1px solid #666; border-radius: 2px; }
 
-    #hotbar {
-      display: flex; gap: 4px; background: rgba(0,0,0,0.65); padding: 5px; border: 2px solid #666;
-    }
-    .slot {
-      width: 50px; height: 50px; border: 2px solid #777; background: rgba(34,34,34,0.88);
-      position: relative; display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-    }
-    .slot:hover { border-color: #cbd5e1; }
-    .slot.active { border-color: #fff; background: rgba(90,90,90,0.92); transform: scale(1.06); }
+    #hotbar { display: flex; gap: 3px; background: rgba(0,0,0,0.65); padding: 4px; border: 2px solid #555; }
+    .slot { width: 46px; height: 46px; border: 2px solid #5a5a5a; background: #8b8b8b; box-shadow: inset 2px 2px #373737, inset -2px -2px #fff; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .slot:hover { background: #a3a3a3; }
+    .slot.active { border-color: #fff; background: #9ca3af; box-shadow: 0 0 0 2px #111, inset 2px 2px #373737; transform: scale(1.06); z-index: 2; }
     .slot canvas { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
-    .slot-count { position: absolute; bottom: 2px; right: 4px; font-size: 11px; font-weight: bold; text-shadow: 1px 1px #000; pointer-events: none; }
-    .slot-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: #bbb; pointer-events: none; }
+    .slot-count { position: absolute; bottom: 1px; right: 3px; font-size: 11px; font-weight: bold; color: #fff; text-shadow: 1px 1px #000; pointer-events: none; }
+    .slot-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: #eee; text-shadow: 1px 1px #000; pointer-events: none; }
 
-    #chat-box {
-      position: fixed; bottom: 112px; left: 16px; width: 320px; pointer-events: none; z-index: 6;
-    }
-    #chat-messages {
-      max-height: 140px; overflow: hidden; display: flex; flex-direction: column; gap: 3px;
-      font-size: 12px; text-shadow: 1px 1px #000;
-    }
-    .chat-line { background: rgba(0,0,0,0.48); padding: 2px 6px; border-radius: 2px; }
-    #chat-input {
-      width: 100%; margin-top: 6px; padding: 6px 8px;
-      background: rgba(0,0,0,0.85); border: 1px solid #fff; color: #fff;
-      font-family: inherit; display: none; pointer-events: auto;
-    }
+    #chat-box { position: fixed; bottom: 110px; left: 14px; width: 320px; pointer-events: none; z-index: 6; }
+    #chat-messages { max-height: 130px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; font-size: 12px; text-shadow: 1px 1px #000; }
+    .chat-line { background: rgba(0,0,0,0.45); padding: 2px 6px; border-radius: 2px; }
+    #chat-input { width: 100%; margin-top: 5px; padding: 6px 8px; background: rgba(0,0,0,0.85); border: 1px solid #fff; color: #fff; font-family: inherit; display: none; pointer-events: auto; }
 
-    .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
-      display: flex; align-items: center; justify-content: center; z-index: 20;
-    }
-    .modal {
-      background: #1f242d; border: 4px solid #6b7280; padding: 22px 26px;
-      width: 500px; max-width: 94vw; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.65);
-    }
-    .modal h1 { font-size: 26px; color: #4ade80; text-shadow: 3px 3px #14532d; margin-bottom: 10px; }
-    .modal p { font-size: 13px; color: #d1d5db; margin-bottom: 12px; line-height: 1.45; }
-    .modal input[type="text"] {
-      width: 100%; padding: 9px 10px; margin-bottom: 12px;
-      background: #111827; border: 2px solid #4b5563; color: #fff; font-family: inherit; font-size: 14px;
-    }
-    .btn {
-      background: #22c55e; color: #052e16; border: 3px solid #86efac;
-      padding: 9px 18px; font-weight: bold; font-family: inherit; font-size: 14px;
-      cursor: pointer; margin: 4px;
-    }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.64); display: flex; align-items: center; justify-content: center; z-index: 20; }
+    .modal { background: #c6c6c6; color: #222; border: 4px solid #fff; box-shadow: 0 0 0 3px #222, inset -4px -4px #555; padding: 18px 22px; width: 480px; max-width: 95vw; text-align: center; }
+    .modal.dark { background: #1f242d; color: #fff; border-color: #6b7280; box-shadow: 0 20px 60px rgba(0,0,0,0.65); }
+    .modal h1 { font-size: 22px; margin-bottom: 8px; }
+    .modal.dark h1 { color: #4ade80; text-shadow: 2px 2px #14532d; }
+    .modal p { font-size: 12px; margin-bottom: 10px; line-height: 1.4; }
+    .modal input[type="text"] { width: 100%; padding: 8px 10px; margin-bottom: 10px; background: #111827; border: 2px solid #4b5563; color: #fff; font-family: inherit; font-size: 14px; }
+    .btn { background: #22c55e; color: #052e16; border: 3px solid #86efac; padding: 8px 16px; font-weight: bold; font-family: inherit; font-size: 13px; cursor: pointer; margin: 3px; }
     .btn:hover { background: #4ade80; }
-    .btn-secondary { background: #374151; color: #fff; border-color: #6b7280; }
-    .btn-secondary:hover { background: #4b5563; }
+    .btn-secondary { background: #4b5563; color: #fff; border-color: #9ca3af; }
+    .btn-secondary:hover { background: #6b7280; }
 
-    /* Сетка крафта 3x3 */
-    #craft-area { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 12px 0; }
-    #craft-grid { display: grid; grid-template-columns: repeat(3, 50px); gap: 4px; }
-    #craft-arrow { font-size: 28px; font-weight: bold; color: #facc15; }
-    #craft-inv { display: grid; grid-template-columns: repeat(9, 44px); gap: 4px; justify-content: center; margin: 12px 0; }
-    #craft-inv .slot { width: 44px; height: 44px; }
-    #craft-inv .slot canvas { width: 28px; height: 28px; }
-    #cursor-item {
-      position: fixed; pointer-events: none; z-index: 99; display: none;
-      width: 36px; height: 36px; transform: translate(-50%, -50%);
-    }
+    #inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 15px; font-weight: bold; }
+    #craft-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 12px; }
+    #craft-grid { display: grid; gap: 3px; }
+    #craft-arrow { font-size: 24px; font-weight: bold; color: #444; }
+    #inv-label { text-align: left; font-size: 12px; font-weight: bold; margin: 6px 0 4px; color: #333; }
+    #inv-main, #inv-hotbar { display: grid; grid-template-columns: repeat(9, 44px); gap: 3px; justify-content: center; }
+    #inv-hotbar { margin-top: 8px; }
+    #inv-main .slot, #inv-hotbar .slot, #craft-grid .slot, #craft-result { width: 44px; height: 44px; }
+    #inv-main .slot canvas, #inv-hotbar .slot canvas, #craft-grid .slot canvas, #craft-result canvas { width: 30px; height: 30px; }
+
+    #cursor-item { position: fixed; pointer-events: none; z-index: 99; display: none; width: 36px; height: 36px; transform: translate(-50%, -50%); }
     #cursor-item canvas { width: 32px; height: 32px; image-rendering: pixelated; }
-    #cursor-item span {
-      position: absolute; bottom: 0; right: 2px; font-size: 12px; font-weight: bold; text-shadow: 1px 1px #000;
-    }
-    .recipe-hints {
-      font-size: 11px; color: #cbd5e1; text-align: left; background: #111827;
-      padding: 8px 10px; border: 1px solid #374151; line-height: 1.5; margin-bottom: 10px;
-    }
+    #cursor-item span { position: absolute; bottom: 0; right: 2px; font-size: 12px; font-weight: bold; color: #fff; text-shadow: 1px 1px #000; }
 
-    /* Настройки */
-    .setting-row {
-      display: flex; justify-content: space-between; align-items: center;
-      margin: 10px 0; font-size: 13px; background: #111827; padding: 8px 12px; border: 1px solid #374151;
-    }
-    .setting-row select, .setting-row input[type="range"] {
-      background: #1f2937; color: #fff; border: 1px solid #6b7280; padding: 4px 8px; font-family: inherit;
-    }
+    #recipe-book { margin-top: 10px; text-align: left; font-size: 11px; background: #a8a8a8; border: 2px solid #555; padding: 6px 8px; line-height: 1.45; color: #111; }
+
+    .setting-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; background: #111827; padding: 8px 12px; border: 1px solid #374151; }
+    .setting-row select, .setting-row input[type="range"] { background: #1f2937; color: #fff; border: 1px solid #6b7280; padding: 4px 8px; font-family: inherit; }
     .dim-btns { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+    /* 3D редактор скина */
+    #skin-wrap { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+    #skin-3d { width: 200px; height: 240px; border: 2px solid #4b5563; background: #0f172a; }
+    #skin-paint { display: grid; grid-template-columns: repeat(8, 22px); gap: 1px; background: #111; padding: 3px; border: 2px solid #4b5563; }
+    .skin-px { width: 22px; height: 22px; cursor: crosshair; }
 
     .hidden { display: none !important; }
   </style>
@@ -152,16 +90,15 @@
 
   <div id="hud">
     <div id="top-bar">
-      <div class="panel" id="stats-panel">
+      <div class="panel">
         <div><b>Mine &amp; Craft 67</b> <span id="dim-badge">Мир</span></div>
         <div id="coords">XYZ: 0 / 0 / 0 | FPS: 0</div>
         <div id="net-status">Режим: Авто...</div>
-        <div id="goal-hint" style="color:#fde047">Войди в портал Ада или Энда</div>
       </div>
       <div class="panel" style="text-align:right">
         <div>WASD — ход | Пробел — прыжок | Shift — спринт</div>
-        <div>ЛКМ — ломать/бить | ПКМ — ставить | F5 — камера</div>
-        <div>E — крафт 3×3 | T — чат | M — настройки</div>
+        <div>ЛКМ — ломать/бить | ПКМ — ставить/верстак/есть</div>
+        <div>E — инвентарь | F5 — камера | Esc — пауза</div>
         <div id="cam-mode-label" style="color:#93c5fd">Камера: 1-е лицо</div>
       </div>
     </div>
@@ -172,10 +109,11 @@
     </div>
 
     <div id="crosshair">+</div>
+    <div id="fs-hint">Зажми Esc, чтобы выйти из полного экрана</div>
 
     <div id="bottom-hud">
-      <div id="tool-badge">Оружие: Рука (урон: 5)</div>
-      <div id="hearts">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
+      <div id="tool-badge">В руке: Пусто (урон: 1)</div>
+      <div id="hearts"></div>
       <div id="hotbar"></div>
     </div>
   </div>
@@ -185,45 +123,91 @@
     <input id="chat-input" type="text" placeholder="Сообщение и Enter..." maxlength="120" />
   </div>
 
-  <!-- Курсор для перетаскивания в крафте -->
   <div id="cursor-item"><canvas width="16" height="16"></canvas><span></span></div>
 
   <!-- Меню старта -->
   <div id="start-overlay" class="overlay">
-    <div class="modal">
+    <div class="modal dark">
       <h1>MINE &amp; CRAFT 67</h1>
-      <p>Автогенерация мира, 16×16 текстуры, шейдеры, крафт 3×3, сохранение инвентаря, Ад, Энд и Эндер-Дракон!</p>
+      <p>Выживание с нуля, трещины, 30 Гц мультиплеер с анимациями, пиксельные сердца, 3D-редактор скина, Ад и Энд!</p>
       <input id="nick-input" type="text" placeholder="Твой никнейм" maxlength="16" value="SuperFonya" />
       <div>
         <button class="btn" id="play-btn">ИГРАТЬ</button>
+        <button class="btn btn-secondary" id="open-skin-start">🎨 Скин 3D</button>
         <button class="btn btn-secondary" id="open-settings-start">⚙️ Настройки</button>
       </div>
     </div>
   </div>
 
-  <!-- Крафт 3x3 -->
+  <!-- Пауза (Esc) -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal dark">
+      <h1>ПАУЗА</h1>
+      <p>Нажми «Вернуться в игру», чтобы захватить курсор обратно</p>
+      <div>
+        <button class="btn" id="resume-btn">▶ Вернуться в игру</button>
+      </div>
+      <div style="margin-top:6px;">
+        <button class="btn btn-secondary" id="pause-fs-btn">⛶ Полный экран</button>
+        <button class="btn btn-secondary" id="pause-skin-btn">🎨 Скин 3D</button>
+        <button class="btn btn-secondary" id="pause-settings-btn">⚙️ Настройки</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Инвентарь + крафт -->
   <div id="craft-overlay" class="overlay hidden">
     <div class="modal">
-      <h1 style="color:#facc15; text-shadow:2px 2px #713f12;">ВЕРСТАК 3×3</h1>
-      <p>ЛКМ — взять/положить всё | ПКМ — положить 1 шт.</p>
-      <div id="craft-area">
+      <div id="inv-header">
+        <span id="craft-title">Инвентарь и крафт 2×2</span>
+        <button class="btn btn-secondary" id="toggle-recipes-btn" style="padding:3px 8px; font-size:11px;">📖 Рецепты</button>
+      </div>
+      <div id="craft-row">
         <div id="craft-grid"></div>
         <div id="craft-arrow">➡</div>
         <div class="slot" id="craft-result"></div>
       </div>
-      <div id="craft-inv"></div>
-      <div class="recipe-hints">
-        <b>Рецепты:</b> 1 Бревно → 4 Доски | 2 Доски в столбик → 4 Палки |<br>
-        Меч (в столбик): [Булыжник/Железо/Алмаз] + [Булыжник/Железо/Алмаз] + [Палка] |<br>
-        Стекло: 1 Песок | Портал в Ад (2×2 Обсидиан) | Портал в Энд (3 Алмаза в ряд)
+      <div id="inv-label">Инвентарь</div>
+      <div id="inv-main"></div>
+      <div id="inv-hotbar"></div>
+      <div id="recipe-book" class="hidden">
+        <b>2×2:</b> 1 Бревно → 4 Доски | 2 Доски столбиком → 4 Палки | 4 Доски (2×2) → Верстак | 1 Песок → 2 Стекла | Уголь + Палка → 4 Факела | 4 Булыжника → Кирпичи<br>
+        <b>3×3 (Верстак):</b> Кирка, Меч, Топор, Лопата (Дерево/Камень/Железо/Золото/Алмаз) | 8 Булыжника по кругу → Печь | 6 Досок + 2 Доски → Сундук | 6 Досок + 3 Палки → Книжная полка | 9 Руды → Блок | 4 Обсидиана → Портал в Ад | 3 Алмаза → Портал в Энд
       </div>
-      <button class="btn btn-secondary" id="close-craft-btn">Закрыть (E)</button>
+      <div style="margin-top:10px;">
+        <button class="btn btn-secondary" id="close-craft-btn">Закрыть (E)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Редактор скина -->
+  <div id="skin-overlay" class="overlay hidden">
+    <div class="modal dark" style="width:520px;">
+      <h1 style="color:#c084fc; text-shadow:2px 2px #581c87;">3D РЕДАКТОР СКИНА</h1>
+      <div class="setting-row">
+        <span>Часть тела:</span>
+        <select id="skin-part">
+          <option value="head">Голова (лицо)</option>
+          <option value="hair">Волосы (верх)</option>
+          <option value="shirt">Футболка</option>
+          <option value="pants">Штаны</option>
+        </select>
+        <input type="color" id="skin-color" value="#10b981" style="height:28px; width:44px; border:none; background:none; cursor:pointer;" />
+      </div>
+      <div id="skin-wrap">
+        <div id="skin-3d"></div>
+        <div id="skin-paint"></div>
+      </div>
+      <div>
+        <button class="btn" id="close-skin-btn">Сохранить и закрыть</button>
+        <button class="btn btn-secondary" id="reset-skin-btn">Сбросить (Стив)</button>
+      </div>
     </div>
   </div>
 
   <!-- Настройки -->
   <div id="settings-overlay" class="overlay hidden">
-    <div class="modal">
+    <div class="modal dark">
       <h1 style="color:#60a5fa; text-shadow:2px 2px #1e3a8a;">НАСТРОЙКИ</h1>
       <div class="setting-row">
         <span>Ограничение FPS</span>
@@ -236,7 +220,7 @@
         </select>
       </div>
       <div class="setting-row">
-        <span>V-Sync (синхронизация)</span>
+        <span>V-Sync</span>
         <select id="opt-vsync">
           <option value="1" selected>Включён</option>
           <option value="0">Выключен</option>
@@ -255,22 +239,22 @@
         <input id="opt-dist" type="range" min="24" max="80" value="48" />
       </div>
       <div class="dim-btns">
-        <button class="btn btn-secondary" onclick="switchDimension('overworld')">🌍 Обычный мир</button>
-        <button class="btn btn-secondary" style="background:#7f1d1d" onclick="switchDimension('nether')">🔥 В Ад</button>
-        <button class="btn btn-secondary" style="background:#581c87" onclick="switchDimension('end')">🐉 В Энд</button>
+        <button class="btn btn-secondary" onclick="switchDimension('overworld')">🌍 Мир</button>
+        <button class="btn btn-secondary" style="background:#7f1d1d" onclick="switchDimension('nether')">🔥 Ад</button>
+        <button class="btn btn-secondary" style="background:#581c87" onclick="switchDimension('end')">🐉 Энд</button>
       </div>
       <div style="margin-top:12px;">
         <button class="btn" id="close-settings-btn">Готово</button>
-        <button class="btn btn-secondary" id="reset-save-btn">Сбросить сохранение</button>
+        <button class="btn btn-secondary" id="reset-save-btn">Очистить инвентарь</button>
       </div>
     </div>
   </div>
 
   <!-- Победа -->
   <div id="win-overlay" class="overlay hidden">
-    <div class="modal">
+    <div class="modal dark">
       <h1>🎉 ПОБЕДА!</h1>
-      <p id="win-text">Эндер-Дракон повержен! Ты прошёл Mine &amp; Craft 67!</p>
+      <p id="win-text">Эндер-Дракон повержен!</p>
       <button class="btn" id="continue-btn">Продолжить игру</button>
       <button class="btn btn-secondary" id="respawn-boss-btn">Призвать дракона снова</button>
     </div>
@@ -279,7 +263,7 @@
   <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
   <script>
     // =========================
-    // 1. БЛОКИ И ПРЕДМЕТЫ (16x16)
+    // 1. БЛОКИ, ПРЕДМЕТЫ И ТЕКСТУРЫ 16x16
     // =========================
     const BLOCK = {
       AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLE: 4,
@@ -287,1044 +271,1008 @@
       BEDROCK: 10, COAL: 11, IRON: 12, DIAMOND: 13, OBSIDIAN: 14,
       ENDSTONE: 15, NETHERRACK: 16, GLOWSTONE: 17, LAVA: 18,
       PORTAL_NETHER: 19, PORTAL_END: 20, GLASS: 21, SOULSAND: 22,
-      // Предметы (не ставятся как блоки)
-      STICK: 101, SWORD_STONE: 102, SWORD_IRON: 103, SWORD_DIAMOND: 104
+      CRAFTING_TABLE: 23, BRICKS: 24, BOOKSHELF: 25, TORCH: 26,
+      CHEST: 27, FURNACE: 28, GOLD_ORE: 29, COAL_BLOCK: 30,
+      IRON_BLOCK: 31, GOLD_BLOCK: 32, DIAMOND_BLOCK: 33, NETHER_BRICKS: 34,
+      // Предметы
+      STICK: 101, APPLE: 118, BREAD: 119,
+      SWORD_WOOD: 102, SWORD_STONE: 103, SWORD_IRON: 104, SWORD_DIAMOND: 105, SWORD_GOLD: 120,
+      PICK_WOOD: 106,  PICK_STONE: 107,  PICK_IRON: 108,  PICK_DIAMOND: 109,  PICK_GOLD: 121,
+      AXE_WOOD: 110,   AXE_STONE: 111,   AXE_IRON: 112,   AXE_DIAMOND: 113,   AXE_GOLD: 122,
+      SHOVEL_WOOD: 114,SHOVEL_STONE: 115,SHOVEL_IRON: 116,SHOVEL_DIAMOND: 117,SHOVEL_GOLD: 123
     };
 
     const BLOCK_INFO = {
-      [BLOCK.GRASS]:        { name: 'Трава', solid: true, hard: 0.45 },
-      [BLOCK.DIRT]:         { name: 'Земля', solid: true, hard: 0.4 },
-      [BLOCK.STONE]:        { name: 'Камень', solid: true, hard: 1.0 },
-      [BLOCK.COBBLE]:       { name: 'Булыжник', solid: true, hard: 1.1 },
-      [BLOCK.WOOD]:         { name: 'Бревно', solid: true, hard: 0.7 },
-      [BLOCK.PLANKS]:       { name: 'Доски', solid: true, hard: 0.55 },
-      [BLOCK.LEAVES]:       { name: 'Листва', solid: true, hard: 0.25 },
-      [BLOCK.SAND]:         { name: 'Песок', solid: true, hard: 0.4 },
-      [BLOCK.WATER]:        { name: 'Вода', solid: false, hard: 99 },
-      [BLOCK.LAVA]:         { name: 'Лава', solid: false, hard: 99 },
-      [BLOCK.BEDROCK]:      { name: 'Бедрок', solid: true, hard: 999 },
-      [BLOCK.COAL]:         { name: 'Уголь', solid: true, hard: 1.1 },
-      [BLOCK.IRON]:         { name: 'Железо', solid: true, hard: 1.3 },
-      [BLOCK.DIAMOND]:      { name: 'Алмаз', solid: true, hard: 1.5 },
-      [BLOCK.OBSIDIAN]:     { name: 'Обсидиан', solid: true, hard: 2.1 },
-      [BLOCK.ENDSTONE]:     { name: 'Энд-камень', solid: true, hard: 1.1 },
-      [BLOCK.NETHERRACK]:   { name: 'Адский камень', solid: true, hard: 0.5 },
-      [BLOCK.GLOWSTONE]:    { name: 'Светокамень', solid: true, hard: 0.4 },
-      [BLOCK.PORTAL_NETHER]:{ name: 'Портал в Ад', solid: false, hard: 999 },
-      [BLOCK.PORTAL_END]:   { name: 'Портал в Энд', solid: false, hard: 999 },
-      [BLOCK.GLASS]:        { name: 'Стекло', solid: true, hard: 0.3 },
-      [BLOCK.SOULSAND]:     { name: 'Песок душ', solid: true, hard: 0.5 }
+      [BLOCK.GRASS]:         { name: 'Трава',         solid: true,  hard: 0.9,  tool: 'shovel', drop: BLOCK.DIRT },
+      [BLOCK.DIRT]:          { name: 'Земля',         solid: true,  hard: 0.75, tool: 'shovel' },
+      [BLOCK.SAND]:          { name: 'Песок',         solid: true,  hard: 0.75, tool: 'shovel' },
+      [BLOCK.SOULSAND]:      { name: 'Песок душ',     solid: true,  hard: 0.85, tool: 'shovel' },
+      [BLOCK.LEAVES]:        { name: 'Листва',        solid: true,  hard: 0.35, tool: 'axe', drop: BLOCK.APPLE },
+      [BLOCK.WOOD]:          { name: 'Бревно',        solid: true,  hard: 2.2,  tool: 'axe' },
+      [BLOCK.PLANKS]:        { name: 'Доски',         solid: true,  hard: 1.8,  tool: 'axe' },
+      [BLOCK.CRAFTING_TABLE]:{ name: 'Верстак',       solid: true,  hard: 2.0,  tool: 'axe' },
+      [BLOCK.CHEST]:         { name: 'Сундук',        solid: true,  hard: 2.0,  tool: 'axe' },
+      [BLOCK.BOOKSHELF]:     { name: 'Книжная полка', solid: true,  hard: 1.8,  tool: 'axe' },
+      [BLOCK.STONE]:         { name: 'Камень',        solid: true,  hard: 4.5,  tool: 'pick', drop: BLOCK.COBBLE },
+      [BLOCK.COBBLE]:        { name: 'Булыжник',      solid: true,  hard: 5.0,  tool: 'pick' },
+      [BLOCK.BRICKS]:        { name: 'Кирпичи',       solid: true,  hard: 5.0,  tool: 'pick' },
+      [BLOCK.FURNACE]:       { name: 'Печь',          solid: true,  hard: 5.0,  tool: 'pick' },
+      [BLOCK.COAL]:          { name: 'Угольная руда', solid: true,  hard: 5.5,  tool: 'pick' },
+      [BLOCK.IRON]:          { name: 'Железная руда', solid: true,  hard: 6.0,  tool: 'pick' },
+      [BLOCK.GOLD_ORE]:      { name: 'Золотая руда',  solid: true,  hard: 6.5,  tool: 'pick' },
+      [BLOCK.DIAMOND]:       { name: 'Алмазная руда', solid: true,  hard: 7.0,  tool: 'pick' },
+      [BLOCK.COAL_BLOCK]:    { name: 'Блок угля',     solid: true,  hard: 6.0,  tool: 'pick' },
+      [BLOCK.IRON_BLOCK]:    { name: 'Блок железа',   solid: true,  hard: 6.5,  tool: 'pick' },
+      [BLOCK.GOLD_BLOCK]:    { name: 'Блок золота',   solid: true,  hard: 6.5,  tool: 'pick' },
+      [BLOCK.DIAMOND_BLOCK]: { name: 'Блок алмаза',   solid: true,  hard: 7.5,  tool: 'pick' },
+      [BLOCK.NETHERRACK]:    { name: 'Адский камень', solid: true,  hard: 1.5,  tool: 'pick' },
+      [BLOCK.NETHER_BRICKS]: { name: 'Незер-кирпич',  solid: true,  hard: 4.5,  tool: 'pick' },
+      [BLOCK.ENDSTONE]:      { name: 'Энд-камень',    solid: true,  hard: 5.5,  tool: 'pick' },
+      [BLOCK.OBSIDIAN]:      { name: 'Обсидиан',      solid: true,  hard: 14.0, tool: 'pick' },
+      [BLOCK.GLOWSTONE]:     { name: 'Светокамень',   solid: true,  hard: 0.6,  tool: 'pick' },
+      [BLOCK.GLASS]:         { name: 'Стекло',        solid: true,  hard: 0.45, tool: 'pick', drop: 0 },
+      [BLOCK.TORCH]:         { name: 'Факел',         solid: false, hard: 0.15, tool: 'axe' },
+      [BLOCK.WATER]:         { name: 'Вода',          solid: false, hard: 999 },
+      [BLOCK.LAVA]:          { name: 'Лава',          solid: false, hard: 999 },
+      [BLOCK.PORTAL_NETHER]: { name: 'Портал в Ад',   solid: false, hard: 999 },
+      [BLOCK.PORTAL_END]:    { name: 'Портал в Энд',  solid: false, hard: 999 },
+      [BLOCK.BEDROCK]:       { name: 'Бедрок',        solid: true,  hard: 999 }
     };
 
-    function makeTex(fn) {
-      const c = document.createElement('canvas'); c.width = 16; c.height = 16;
-      fn(c.getContext('2d')); return c;
-    }
-    const px = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
-    function noiseRect(c, base, shades, seed = 1) {
-      let s = seed * 9301 + 49297;
-      const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-      c.fillStyle = base; c.fillRect(0, 0, 16, 16);
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        if (r() < 0.42) px(c, x, y, shades[Math.floor(r() * shades.length)]);
-      }
-    }
+    const ITEM_INFO = {
+      [BLOCK.STICK]:         { name: 'Палка', dmg: 2, type: 'none', mult: 1 },
+      [BLOCK.APPLE]:         { name: 'Яблоко (+4❤️)', dmg: 1, type: 'food', heal: 4, mult: 1 },
+      [BLOCK.BREAD]:         { name: 'Хлеб (+6❤️)', dmg: 1, type: 'food', heal: 6, mult: 1 },
+      [BLOCK.SWORD_WOOD]:    { name: 'Дерев. меч', dmg: 5, type: 'sword', mult: 1.5 },
+      [BLOCK.SWORD_STONE]:   { name: 'Камен. меч', dmg: 7, type: 'sword', mult: 1.5 },
+      [BLOCK.SWORD_IRON]:    { name: 'Желез. меч', dmg: 10, type: 'sword', mult: 1.5 },
+      [BLOCK.SWORD_GOLD]:    { name: 'Золот. меч', dmg: 8, type: 'sword', mult: 1.5 },
+      [BLOCK.SWORD_DIAMOND]: { name: 'Алмаз. меч', dmg: 14, type: 'sword', mult: 1.5 },
+      [BLOCK.PICK_WOOD]:     { name: 'Дерев. кирка', dmg: 3, type: 'pick', mult: 3.2 },
+      [BLOCK.PICK_STONE]:    { name: 'Камен. кирка', dmg: 4, type: 'pick', mult: 4.8 },
+      [BLOCK.PICK_IRON]:     { name: 'Желез. кирка', dmg: 5, type: 'pick', mult: 6.8 },
+      [BLOCK.PICK_GOLD]:     { name: 'Золот. кирка', dmg: 4, type: 'pick', mult: 8.5 },
+      [BLOCK.PICK_DIAMOND]:  { name: 'Алмаз. кирка', dmg: 6, type: 'pick', mult: 10.0 },
+      [BLOCK.AXE_WOOD]:      { name: 'Дерев. топор', dmg: 4, type: 'axe', mult: 3.0 },
+      [BLOCK.AXE_STONE]:     { name: 'Камен. топор', dmg: 6, type: 'axe', mult: 4.4 },
+      [BLOCK.AXE_IRON]:      { name: 'Желез. топор', dmg: 8, type: 'axe', mult: 6.2 },
+      [BLOCK.AXE_GOLD]:      { name: 'Золот. топор', dmg: 6, type: 'axe', mult: 7.5 },
+      [BLOCK.AXE_DIAMOND]:   { name: 'Алмаз. топор', dmg: 10, type: 'axe', mult: 8.8 },
+      [BLOCK.SHOVEL_WOOD]:   { name: 'Дерев. лопата', dmg: 2, type: 'shovel', mult: 3.0 },
+      [BLOCK.SHOVEL_STONE]:  { name: 'Камен. лопата', dmg: 3, type: 'shovel', mult: 4.5 },
+      [BLOCK.SHOVEL_IRON]:   { name: 'Желез. лопата', dmg: 4, type: 'shovel', mult: 6.5 },
+      [BLOCK.SHOVEL_GOLD]:   { name: 'Золот. лопата', dmg: 3, type: 'shovel', mult: 7.8 },
+      [BLOCK.SHOVEL_DIAMOND]:{ name: 'Алмаз. лопата', dmg: 5, type: 'shovel', mult: 9.0 }
+    };
+
+    const makeTex = (fn, w=16, h=16) => { const c = document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d')); return c; };
+    const px = (c,x,y,col) => { c.fillStyle=col; c.fillRect(x,y,1,1); };
+    const noiseRect = (c, base, shades, seed=1) => {
+      let s = seed*9301+49297; const r = () => { s=(s*9301+49297)%233280; return s/233280; };
+      c.fillStyle=base; c.fillRect(0,0,16,16);
+      for (let y=0;y<16;y++) for (let x=0;x<16;x++) if (r()<0.42) px(c,x,y,shades[Math.floor(r()*shades.length)]);
+    };
+    const drawSword = (c,b,e) => { for(let i=0;i<7;i++){px(c,7+i,8-i,b);px(c,6+i,7-i,e);px(c,8+i,9-i,e);} c.fillStyle='#78350f'; c.fillRect(4,9,4,2); c.fillRect(5,10,2,4); };
+    const drawPick = (c,b,e) => { for(let i=2;i<11;i++) px(c,i,15-i,'#7a5233'); c.fillStyle=e; c.fillRect(5,2,6,2); c.fillRect(10,3,2,4); c.fillRect(11,5,2,4); c.fillStyle=b; c.fillRect(6,3,5,1); };
+    const drawAxe = (c,b,e) => { for(let i=2;i<12;i++) px(c,i,15-i,'#7a5233'); c.fillStyle=e; c.fillRect(6,2,5,4); c.fillRect(5,3,2,3); c.fillStyle=b; c.fillRect(7,3,3,2); };
+    const drawShovel = (c,b,e) => { for(let i=2;i<10;i++) px(c,i,15-i,'#7a5233'); c.fillStyle=e; c.fillRect(9,2,4,4); c.fillStyle=b; c.fillRect(10,3,2,2); };
 
     const TEX_CANVASES = {
-      grassTop: makeTex(c => { noiseRect(c, '#56a83a', ['#47912e','#6bc04d','#3f8028','#74cc55'], 11); }),
-      grassSide: makeTex(c => {
-        noiseRect(c, '#7a5233', ['#634025','#8f613e','#54351e'], 12);
-        for (let x = 0; x < 16; x++) {
-          const h = 3 + ((x * 5 + 3) % 3);
-          for (let y = 0; y < h; y++) px(c, x, y, y === 0 ? '#74cc55' : (y === h - 1 ? '#3e7d26' : '#53a337'));
-        }
-      }),
-      dirt: makeTex(c => noiseRect(c, '#7a5233', ['#634025','#8f613e','#54351e','#6e482b'], 13)),
-      stone: makeTex(c => {
-        noiseRect(c, '#7f7f7f', ['#6b6b6b','#929292','#5c5c5c','#8a8a8a'], 14);
-        c.fillStyle = '#575757'; c.fillRect(2, 5, 4, 1); c.fillRect(10, 11, 5, 1);
-      }),
-      cobble: makeTex(c => {
-        noiseRect(c, '#6b6b6b', ['#525252','#808080','#949494'], 15);
-        c.strokeStyle = '#383838'; c.lineWidth = 1;
-        c.strokeRect(0,0,8,6); c.strokeRect(8,0,8,6);
-        c.strokeRect(0,6,5,5); c.strokeRect(5,6,7,5); c.strokeRect(12,6,4,5);
-        c.strokeRect(0,11,9,5); c.strokeRect(9,11,7,5);
-      }),
-      woodSide: makeTex(c => {
-        noiseRect(c, '#694427', ['#54351d','#7d5331','#472c18'], 16);
-        for (let x = 2; x < 16; x += 4) { c.fillStyle = '#3d2513'; c.fillRect(x, 0, 1, 16); }
-      }),
-      woodTop: makeTex(c => {
-        c.fillStyle = '#5e3b20'; c.fillRect(0,0,16,16);
-        c.fillStyle = '#b88f5e'; c.fillRect(2,2,12,12);
-        c.fillStyle = '#8c653b'; c.fillRect(4,4,8,8);
-        c.fillStyle = '#c49b68'; c.fillRect(6,6,4,4);
-      }),
-      planks: makeTex(c => {
-        noiseRect(c, '#b88f52', ['#a37c42','#cc9f60','#96713a'], 17);
-        c.fillStyle = '#6e4e22'; [3,7,11,15].forEach(y => c.fillRect(0, y, 16, 1));
-        c.fillRect(5,0,1,3); c.fillRect(12,4,1,3); c.fillRect(3,8,1,3); c.fillRect(10,12,1,3);
-      }),
-      leaves: makeTex(c => noiseRect(c, '#2d7d2d', ['#205e20','#3da13d','#1a4a1a','#48b548'], 18)),
-      sand: makeTex(c => noiseRect(c, '#e6d793', ['#d6c57a','#f0e2a3','#c9b66b'], 19)),
-      water: makeTex(c => {
-        noiseRect(c, '#2874db', ['#1e5cb3','#4a94f7','#3482ed'], 20);
-        c.fillStyle = '#7bb8ff'; c.fillRect(2,3,5,1); c.fillRect(9,11,4,1);
-      }),
-      lava: makeTex(c => {
-        noiseRect(c, '#e65100', ['#ff7d00','#bf360c','#ffb300','#ffeb3b'], 21);
-      }),
-      bedrock: makeTex(c => noiseRect(c, '#2e2e2e', ['#111','#4d4d4d','#666','#0d0d0d'], 22)),
-      coal: makeTex(c => {
-        noiseRect(c, '#7f7f7f', ['#6b6b6b','#929292'], 23);
-        [[3,4],[4,4],[4,5],[10,3],[11,3],[11,4],[8,10],[9,10],[9,11],[4,12]].forEach(([x,y])=>px(c,x,y,'#1b1b1b'));
-      }),
-      iron: makeTex(c => {
-        noiseRect(c, '#7f7f7f', ['#6b6b6b','#929292'], 24);
-        [[3,4],[4,4],[5,5],[10,4],[11,4],[9,10],[10,11],[4,12]].forEach(([x,y])=>px(c,x,y,'#e0b899'));
-      }),
-      diamond: makeTex(c => {
-        noiseRect(c, '#7f7f7f', ['#6b6b6b','#929292'], 25);
-        [[4,4],[5,4],[4,5],[10,5],[11,5],[10,6],[6,11],[7,11],[11,12]].forEach(([x,y])=>px(c,x,y,'#45f5ee'));
-        px(c,4,4,'#c2fffc'); px(c,10,5,'#c2fffc');
-      }),
-      obsidian: makeTex(c => noiseRect(c, '#1c102e', ['#0e061a','#3f2169','#291445','#502985'], 26)),
-      endstone: makeTex(c => noiseRect(c, '#e0e1a6', ['#c9ca8f','#edeeaf','#b8b97d'], 27)),
-      netherrack: makeTex(c => noiseRect(c, '#6e2323', ['#571818','#852f2f','#471212','#963b3b'], 28)),
-      glowstone: makeTex(c => noiseRect(c, '#d99e26', ['#f5c942','#9c6a11','#fff099','#bf8219'], 29)),
-      portalNether: makeTex(c => noiseRect(c, '#7e22ce', ['#a855f7','#581c87','#d8b4fe','#9333ea'], 30)),
-      portalEnd: makeTex(c => {
-        noiseRect(c, '#090b1a', ['#141b3d','#060712'], 31);
-        [[3,3],[8,5],[12,11],[4,13],[11,2]].forEach(([x,y])=>px(c,x,y,'#67e8f9'));
-      }),
-      glass: makeTex(c => {
-        c.fillStyle = 'rgba(200,240,255,0.28)'; c.fillRect(0,0,16,16);
-        c.strokeStyle = '#d9f4ff'; c.lineWidth = 1; c.strokeRect(0.5,0.5,15,15);
-        c.fillStyle = '#fff'; c.fillRect(3,3,2,1); c.fillRect(3,4,1,1);
-      }),
-      soulsand: makeTex(c => noiseRect(c, '#523e32', ['#3d2d24','#634c3e','#2e211a'], 32)),
-      // Иконки предметов
-      stick: makeTex(c => { for (let i = 3; i < 13; i++) { px(c, i, 15 - i, '#7a5233'); px(c, i, 14 - i, '#9c6e46'); } }),
-      swordStone: makeTex(c => drawSwordTex(c, '#9ca3af', '#6b7280')),
-      swordIron: makeTex(c => drawSwordTex(c, '#e5e7eb', '#9ca3af')),
-      swordDiamond: makeTex(c => drawSwordTex(c, '#22d3ee', '#0891b2'))
+      grassTop: makeTex(c => noiseRect(c,'#56a83a',['#47912e','#6bc04d','#3f8028'],11)),
+      grassSide: makeTex(c => { noiseRect(c,'#7a5233',['#634025','#8f613e'],12); for(let x=0;x<16;x++){const h=3+((x*5+3)%3); for(let y=0;y<h;y++) px(c,x,y,y===0?'#74cc55':'#4f9934');} }),
+      dirt: makeTex(c => noiseRect(c,'#7a5233',['#634025','#8f613e','#54351e'],13)),
+      stone: makeTex(c => noiseRect(c,'#7f7f7f',['#6b6b6b','#929292','#5c5c5c'],14)),
+      cobble: makeTex(c => { noiseRect(c,'#6b6b6b',['#525252','#808080','#949494'],15); c.strokeStyle='#383838'; c.strokeRect(0,0,8,6); c.strokeRect(8,0,8,6); c.strokeRect(4,6,8,5); c.strokeRect(0,11,9,5); }),
+      bricks: makeTex(c => { c.fillStyle='#9c4a3b'; c.fillRect(0,0,16,16); c.fillStyle='#c9c4bc'; [3,7,11,15].forEach(y=>c.fillRect(0,y,16,1)); [7,15].forEach(x=>{c.fillRect(x,0,1,4);c.fillRect(x-4,4,1,4);c.fillRect(x,8,1,4);}); }),
+      netherBricks: makeTex(c => { c.fillStyle='#3b161b'; c.fillRect(0,0,16,16); c.fillStyle='#240b0e'; [3,7,11,15].forEach(y=>c.fillRect(0,y,16,1)); }),
+      woodSide: makeTex(c => { noiseRect(c,'#694427',['#54351d','#7d5331'],16); for(let x=2;x<16;x+=4){c.fillStyle='#3d2513'; c.fillRect(x,0,1,16);} }),
+      woodTop: makeTex(c => { c.fillStyle='#5e3b20'; c.fillRect(0,0,16,16); c.fillStyle='#b88f5e'; c.fillRect(2,2,12,12); c.fillStyle='#8c653b'; c.fillRect(4,4,8,8); }),
+      planks: makeTex(c => { noiseRect(c,'#b88f52',['#a37c42','#cc9f60'],17); c.fillStyle='#6e4e22'; [3,7,11,15].forEach(y=>c.fillRect(0,y,16,1)); }),
+      tableTop: makeTex(c => { c.fillStyle='#9e6e3e'; c.fillRect(0,0,16,16); c.strokeStyle='#523318'; c.strokeRect(0.5,0.5,15,15); c.fillStyle='#4a2c12'; for(let i=1;i<=2;i++){c.fillRect(i*5,1,1,14);c.fillRect(1,i*5,14,1);} }),
+      tableSide: makeTex(c => { noiseRect(c,'#b88f52',['#a37c42'],41); c.fillStyle='#523318'; c.fillRect(0,0,16,2); c.fillStyle='#374151'; c.fillRect(4,5,3,6); c.fillRect(9,4,3,7); }),
+      bookshelf: makeTex(c => { c.fillStyle='#9e6e3e'; c.fillRect(0,0,16,16); c.fillStyle='#2a1a0d'; c.fillRect(1,2,14,5); c.fillRect(1,9,14,5); ['#dc2626','#2563eb','#16a34a','#eab308'].forEach((col,i)=>{c.fillStyle=col; c.fillRect(2+i*3,3,2,4); c.fillRect(3+i*3,10,2,4);}); }),
+      chest: makeTex(c => { c.fillStyle='#a16207'; c.fillRect(0,0,16,16); c.strokeStyle='#422006'; c.lineWidth=2; c.strokeRect(1,1,14,14); c.fillStyle='#422006'; c.fillRect(0,6,16,1); c.fillStyle='#e5e7eb'; c.fillRect(7,5,2,3); }),
+      furnace: makeTex(c => { noiseRect(c,'#6b6b6b',['#555','#888'],44); c.fillStyle='#222'; c.fillRect(3,3,10,4); c.fillRect(4,9,8,6); c.fillStyle='#111'; c.fillRect(5,10,6,4); }),
+      torch: makeTex(c => { c.clearRect(0,0,16,16); c.fillStyle='#78350f'; c.fillRect(7,6,2,10); c.fillStyle='#f97316'; c.fillRect(6,3,4,4); c.fillStyle='#fde047'; c.fillRect(7,4,2,2); }),
+      leaves: makeTex(c => noiseRect(c,'#2d7d2d',['#205e20','#3da13d','#1a4a1a'],18)),
+      sand: makeTex(c => noiseRect(c,'#e6d793',['#d6c57a','#f0e2a3'],19)),
+      water: makeTex(c => noiseRect(c,'#2874db',['#1e5cb3','#4a94f7'],20)),
+      lava: makeTex(c => noiseRect(c,'#e65100',['#ff7d00','#bf360c','#ffb300'],21)),
+      bedrock: makeTex(c => noiseRect(c,'#2e2e2e',['#111','#4d4d4d','#666'],22)),
+      coal: makeTex(c => { noiseRect(c,'#7f7f7f',['#6b6b6b','#929292'],23); [[3,4],[4,4],[10,3],[8,10],[4,12]].forEach(([x,y])=>px(c,x,y,'#1b1b1b')); }),
+      iron: makeTex(c => { noiseRect(c,'#7f7f7f',['#6b6b6b','#929292'],24); [[3,4],[5,5],[10,4],[9,10],[4,12]].forEach(([x,y])=>px(c,x,y,'#e0b899')); }),
+      goldOre: makeTex(c => { noiseRect(c,'#7f7f7f',['#6b6b6b','#929292'],25); [[3,4],[4,5],[10,4],[9,11],[5,12]].forEach(([x,y])=>px(c,x,y,'#facc15')); }),
+      diamond: makeTex(c => { noiseRect(c,'#7f7f7f',['#6b6b6b','#929292'],26); [[4,4],[5,4],[10,5],[6,11],[11,12]].forEach(([x,y])=>px(c,x,y,'#45f5ee')); }),
+      coalBlock: makeTex(c => noiseRect(c,'#18181b',['#09090b','#27272a'],50)),
+      ironBlock: makeTex(c => { noiseRect(c,'#d4d4d8',['#e4e4e7','#a1a1aa'],51); c.strokeStyle='#71717a'; c.strokeRect(0.5,0.5,15,15); }),
+      goldBlock: makeTex(c => { noiseRect(c,'#eab308',['#facc15','#ca8a04'],52); c.strokeStyle='#854d0e'; c.strokeRect(0.5,0.5,15,15); }),
+      diamondBlock: makeTex(c => { noiseRect(c,'#06b6d4',['#22d3ee','#0891b2'],53); c.strokeStyle='#0e7490'; c.strokeRect(0.5,0.5,15,15); }),
+      obsidian: makeTex(c => noiseRect(c,'#1c102e',['#0e061a','#3f2169','#291445'],26)),
+      endstone: makeTex(c => noiseRect(c,'#e0e1a6',['#c9ca8f','#edeeaf'],27)),
+      netherrack: makeTex(c => noiseRect(c,'#6e2323',['#571818','#852f2f'],28)),
+      glowstone: makeTex(c => noiseRect(c,'#d99e26',['#f5c942','#9c6a11','#fff099'],29)),
+      portalNether: makeTex(c => noiseRect(c,'#7e22ce',['#a855f7','#581c87','#d8b4fe'],30)),
+      portalEnd: makeTex(c => { noiseRect(c,'#090b1a',['#141b3d'],31); [[3,3],[8,5],[12,11]].forEach(([x,y])=>px(c,x,y,'#67e8f9')); }),
+      glass: makeTex(c => { c.fillStyle='rgba(200,240,255,0.28)'; c.fillRect(0,0,16,16); c.strokeStyle='#d9f4ff'; c.strokeRect(0.5,0.5,15,15); }),
+      soulsand: makeTex(c => noiseRect(c,'#523e32',['#3d2d24','#634c3e'],32)),
+      stick: makeTex(c => { for(let i=3;i<13;i++){px(c,i,15-i,'#7a5233');px(c,i,14-i,'#9c6e46');} }),
+      apple: makeTex(c => { c.fillStyle='#dc2626'; c.fillRect(4,5,8,7); c.fillRect(5,4,6,9); c.fillStyle='#78350f'; c.fillRect(7,2,2,3); c.fillStyle='#22c55e'; c.fillRect(9,2,3,2); }),
+      bread: makeTex(c => { c.fillStyle='#b45309'; c.fillRect(2,6,12,6); c.fillStyle='#f59e0b'; c.fillRect(3,5,10,5); }),
+      swordWood: makeTex(c => drawSword(c,'#b88f52','#7a5233')), swordStone: makeTex(c => drawSword(c,'#9ca3af','#6b7280')), swordIron: makeTex(c => drawSword(c,'#e5e7eb','#9ca3af')), swordGold: makeTex(c => drawSword(c,'#facc15','#ca8a04')), swordDiamond: makeTex(c => drawSword(c,'#22d3ee','#0891b2')),
+      pickWood: makeTex(c => drawPick(c,'#b88f52','#7a5233')),   pickStone: makeTex(c => drawPick(c,'#9ca3af','#6b7280')),   pickIron: makeTex(c => drawPick(c,'#e5e7eb','#9ca3af')),   pickGold: makeTex(c => drawPick(c,'#facc15','#ca8a04')),   pickDiamond: makeTex(c => drawPick(c,'#22d3ee','#0891b2')),
+      axeWood: makeTex(c => drawAxe(c,'#b88f52','#7a5233')),     axeStone: makeTex(c => drawAxe(c,'#9ca3af','#6b7280')),     axeIron: makeTex(c => drawAxe(c,'#e5e7eb','#9ca3af')),     axeGold: makeTex(c => drawAxe(c,'#facc15','#ca8a04')),     axeDiamond: makeTex(c => drawAxe(c,'#22d3ee','#0891b2')),
+      shovelWood: makeTex(c => drawShovel(c,'#b88f52','#7a5233')), shovelStone: makeTex(c => drawShovel(c,'#9ca3af','#6b7280')), shovelIron: makeTex(c => drawShovel(c,'#e5e7eb','#9ca3af')), shovelGold: makeTex(c => drawShovel(c,'#facc15','#ca8a04')), shovelDiamond: makeTex(c => drawShovel(c,'#22d3ee','#0891b2'))
     };
 
-    function drawSwordTex(c, blade, edge) {
-      for (let i = 0; i < 7; i++) { px(c, 7+i, 8-i, blade); px(c, 6+i, 7-i, edge); px(c, 8+i, 9-i, edge); }
-      c.fillStyle = '#854d0e'; c.fillRect(4, 9, 4, 2); c.fillRect(5, 10, 2, 4);
-      px(c, 3, 12, '#78350f'); px(c, 2, 13, '#78350f');
-    }
-
     const toTex = cv => { const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t; };
-    const TEX = {};
-    Object.keys(TEX_CANVASES).forEach(k => TEX[k] = toTex(TEX_CANVASES[k]));
-    const mat = (t, extra = {}) => new THREE.MeshLambertMaterial({ map: t, ...extra });
+    const TEX = {}; Object.keys(TEX_CANVASES).forEach(k => TEX[k] = toTex(TEX_CANVASES[k]));
+    const mat = (t, extra={}) => new THREE.MeshLambertMaterial({ map: t, ...extra });
+
+    // 10 стадий трещин
+    const CRACK_MATS = Array.from({ length: 10 }, (_, st) => new THREE.MeshBasicMaterial({
+      map: toTex(makeTex(c => {
+        c.clearRect(0,0,16,16); c.fillStyle='rgba(0,0,0,0.85)';
+        for (let i=0; i<=st; i++) {
+          const x = (i*5+3)%14, y = (i*7+4)%14;
+          c.fillRect(x, y, 2, 1); c.fillRect(x+1, y+1, 1, 2); c.fillRect(15-x, y, 1, 2);
+        }
+      })),
+      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+    }));
 
     const BLOCK_MATERIALS = {
-      [BLOCK.GRASS]:        [mat(TEX.grassSide),mat(TEX.grassSide),mat(TEX.grassTop),mat(TEX.dirt),mat(TEX.grassSide),mat(TEX.grassSide)],
-      [BLOCK.DIRT]:         mat(TEX.dirt),
-      [BLOCK.STONE]:        mat(TEX.stone),
-      [BLOCK.COBBLE]:       mat(TEX.cobble),
-      [BLOCK.WOOD]:         [mat(TEX.woodSide),mat(TEX.woodSide),mat(TEX.woodTop),mat(TEX.woodTop),mat(TEX.woodSide),mat(TEX.woodSide)],
-      [BLOCK.PLANKS]:       mat(TEX.planks),
-      [BLOCK.LEAVES]:       mat(TEX.leaves),
-      [BLOCK.SAND]:         mat(TEX.sand),
-      [BLOCK.WATER]:        mat(TEX.water, { transparent: true, opacity: 0.7 }),
-      [BLOCK.LAVA]:         mat(TEX.lava, { emissive: 0xaa3300, emissiveIntensity: 0.7 }),
-      [BLOCK.BEDROCK]:      mat(TEX.bedrock),
-      [BLOCK.COAL]:         mat(TEX.coal),
-      [BLOCK.IRON]:         mat(TEX.iron),
-      [BLOCK.DIAMOND]:      mat(TEX.diamond),
-      [BLOCK.OBSIDIAN]:     mat(TEX.obsidian),
-      [BLOCK.ENDSTONE]:     mat(TEX.endstone),
-      [BLOCK.NETHERRACK]:   mat(TEX.netherrack),
-      [BLOCK.GLOWSTONE]:    mat(TEX.glowstone, { emissive: 0xffaa00, emissiveIntensity: 0.6 }),
-      [BLOCK.PORTAL_NETHER]:mat(TEX.portalNether, { transparent: true, opacity: 0.78, emissive: 0x9333ea, emissiveIntensity: 0.8 }),
-      [BLOCK.PORTAL_END]:   mat(TEX.portalEnd, { emissive: 0x22d3ee, emissiveIntensity: 0.5 }),
-      [BLOCK.GLASS]:        mat(TEX.glass, { transparent: true, opacity: 0.6 }),
-      [BLOCK.SOULSAND]:     mat(TEX.soulsand)
+      [BLOCK.GRASS]: [mat(TEX.grassSide),mat(TEX.grassSide),mat(TEX.grassTop),mat(TEX.dirt),mat(TEX.grassSide),mat(TEX.grassSide)],
+      [BLOCK.DIRT]: mat(TEX.dirt), [BLOCK.STONE]: mat(TEX.stone), [BLOCK.COBBLE]: mat(TEX.cobble),
+      [BLOCK.BRICKS]: mat(TEX.bricks), [BLOCK.NETHER_BRICKS]: mat(TEX.netherBricks),
+      [BLOCK.WOOD]: [mat(TEX.woodSide),mat(TEX.woodSide),mat(TEX.woodTop),mat(TEX.woodTop),mat(TEX.woodSide),mat(TEX.woodSide)],
+      [BLOCK.PLANKS]: mat(TEX.planks),
+      [BLOCK.CRAFTING_TABLE]: [mat(TEX.tableSide),mat(TEX.tableSide),mat(TEX.tableTop),mat(TEX.planks),mat(TEX.tableSide),mat(TEX.tableSide)],
+      [BLOCK.BOOKSHELF]: [mat(TEX.bookshelf),mat(TEX.bookshelf),mat(TEX.planks),mat(TEX.planks),mat(TEX.bookshelf),mat(TEX.bookshelf)],
+      [BLOCK.CHEST]: mat(TEX.chest), [BLOCK.FURNACE]: mat(TEX.furnace),
+      [BLOCK.TORCH]: mat(TEX.torch, { transparent: true, emissive: 0xff9900, emissiveIntensity: 0.9 }),
+      [BLOCK.LEAVES]: mat(TEX.leaves), [BLOCK.SAND]: mat(TEX.sand),
+      [BLOCK.WATER]: mat(TEX.water, { transparent: true, opacity: 0.7 }),
+      [BLOCK.LAVA]: mat(TEX.lava, { emissive: 0xaa3300, emissiveIntensity: 0.7 }),
+      [BLOCK.BEDROCK]: mat(TEX.bedrock), [BLOCK.COAL]: mat(TEX.coal), [BLOCK.IRON]: mat(TEX.iron),
+      [BLOCK.GOLD_ORE]: mat(TEX.goldOre), [BLOCK.DIAMOND]: mat(TEX.diamond),
+      [BLOCK.COAL_BLOCK]: mat(TEX.coalBlock), [BLOCK.IRON_BLOCK]: mat(TEX.ironBlock),
+      [BLOCK.GOLD_BLOCK]: mat(TEX.goldBlock), [BLOCK.DIAMOND_BLOCK]: mat(TEX.diamondBlock),
+      [BLOCK.OBSIDIAN]: mat(TEX.obsidian), [BLOCK.ENDSTONE]: mat(TEX.endstone),
+      [BLOCK.NETHERRACK]: mat(TEX.netherrack), [BLOCK.GLOWSTONE]: mat(TEX.glowstone, { emissive: 0xffaa00, emissiveIntensity: 0.6 }),
+      [BLOCK.PORTAL_NETHER]: mat(TEX.portalNether, { transparent: true, opacity: 0.78, emissive: 0x9333ea, emissiveIntensity: 0.8 }),
+      [BLOCK.PORTAL_END]: mat(TEX.portalEnd, { emissive: 0x22d3ee, emissiveIntensity: 0.5 }),
+      [BLOCK.GLASS]: mat(TEX.glass, { transparent: true, opacity: 0.6 }), [BLOCK.SOULSAND]: mat(TEX.soulsand)
     };
 
     const ICON_CANVAS = {
       [BLOCK.GRASS]: TEX_CANVASES.grassSide, [BLOCK.DIRT]: TEX_CANVASES.dirt, [BLOCK.STONE]: TEX_CANVASES.stone,
-      [BLOCK.COBBLE]: TEX_CANVASES.cobble, [BLOCK.WOOD]: TEX_CANVASES.woodSide, [BLOCK.PLANKS]: TEX_CANVASES.planks,
-      [BLOCK.LEAVES]: TEX_CANVASES.leaves, [BLOCK.SAND]: TEX_CANVASES.sand, [BLOCK.COAL]: TEX_CANVASES.coal,
-      [BLOCK.IRON]: TEX_CANVASES.iron, [BLOCK.DIAMOND]: TEX_CANVASES.diamond, [BLOCK.OBSIDIAN]: TEX_CANVASES.obsidian,
-      [BLOCK.ENDSTONE]: TEX_CANVASES.endstone, [BLOCK.NETHERRACK]: TEX_CANVASES.netherrack,
+      [BLOCK.COBBLE]: TEX_CANVASES.cobble, [BLOCK.BRICKS]: TEX_CANVASES.bricks, [BLOCK.NETHER_BRICKS]: TEX_CANVASES.netherBricks,
+      [BLOCK.WOOD]: TEX_CANVASES.woodSide, [BLOCK.PLANKS]: TEX_CANVASES.planks, [BLOCK.CRAFTING_TABLE]: TEX_CANVASES.tableSide,
+      [BLOCK.BOOKSHELF]: TEX_CANVASES.bookshelf, [BLOCK.CHEST]: TEX_CANVASES.chest, [BLOCK.FURNACE]: TEX_CANVASES.furnace,
+      [BLOCK.TORCH]: TEX_CANVASES.torch, [BLOCK.LEAVES]: TEX_CANVASES.leaves, [BLOCK.SAND]: TEX_CANVASES.sand,
+      [BLOCK.COAL]: TEX_CANVASES.coal, [BLOCK.IRON]: TEX_CANVASES.iron, [BLOCK.GOLD_ORE]: TEX_CANVASES.goldOre,
+      [BLOCK.DIAMOND]: TEX_CANVASES.diamond, [BLOCK.COAL_BLOCK]: TEX_CANVASES.coalBlock, [BLOCK.IRON_BLOCK]: TEX_CANVASES.ironBlock,
+      [BLOCK.GOLD_BLOCK]: TEX_CANVASES.goldBlock, [BLOCK.DIAMOND_BLOCK]: TEX_CANVASES.diamondBlock,
+      [BLOCK.OBSIDIAN]: TEX_CANVASES.obsidian, [BLOCK.ENDSTONE]: TEX_CANVASES.endstone, [BLOCK.NETHERRACK]: TEX_CANVASES.netherrack,
       [BLOCK.GLOWSTONE]: TEX_CANVASES.glowstone, [BLOCK.PORTAL_NETHER]: TEX_CANVASES.portalNether,
-      [BLOCK.PORTAL_END]: TEX_CANVASES.portalEnd, [BLOCK.GLASS]: TEX_CANVASES.glass,
-      [BLOCK.SOULSAND]: TEX_CANVASES.soulsand, [BLOCK.STICK]: TEX_CANVASES.stick,
-      [BLOCK.SWORD_STONE]: TEX_CANVASES.swordStone, [BLOCK.SWORD_IRON]: TEX_CANVASES.swordIron,
-      [BLOCK.SWORD_DIAMOND]: TEX_CANVASES.swordDiamond
+      [BLOCK.PORTAL_END]: TEX_CANVASES.portalEnd, [BLOCK.GLASS]: TEX_CANVASES.glass, [BLOCK.SOULSAND]: TEX_CANVASES.soulsand,
+      [BLOCK.STICK]: TEX_CANVASES.stick, [BLOCK.APPLE]: TEX_CANVASES.apple, [BLOCK.BREAD]: TEX_CANVASES.bread,
+      [BLOCK.SWORD_WOOD]: TEX_CANVASES.swordWood, [BLOCK.SWORD_STONE]: TEX_CANVASES.swordStone, [BLOCK.SWORD_IRON]: TEX_CANVASES.swordIron, [BLOCK.SWORD_GOLD]: TEX_CANVASES.swordGold, [BLOCK.SWORD_DIAMOND]: TEX_CANVASES.swordDiamond,
+      [BLOCK.PICK_WOOD]: TEX_CANVASES.pickWood, [BLOCK.PICK_STONE]: TEX_CANVASES.pickStone, [BLOCK.PICK_IRON]: TEX_CANVASES.pickIron, [BLOCK.PICK_GOLD]: TEX_CANVASES.pickGold, [BLOCK.PICK_DIAMOND]: TEX_CANVASES.pickDiamond,
+      [BLOCK.AXE_WOOD]: TEX_CANVASES.axeWood, [BLOCK.AXE_STONE]: TEX_CANVASES.axeStone, [BLOCK.AXE_IRON]: TEX_CANVASES.axeIron, [BLOCK.AXE_GOLD]: TEX_CANVASES.axeGold, [BLOCK.AXE_DIAMOND]: TEX_CANVASES.axeDiamond,
+      [BLOCK.SHOVEL_WOOD]: TEX_CANVASES.shovelWood, [BLOCK.SHOVEL_STONE]: TEX_CANVASES.shovelStone, [BLOCK.SHOVEL_IRON]: TEX_CANVASES.shovelIron, [BLOCK.SHOVEL_GOLD]: TEX_CANVASES.shovelGold, [BLOCK.SHOVEL_DIAMOND]: TEX_CANVASES.shovelDiamond
     };
 
+    // Пиксельные сердца 9x8
+    const HEART_MASK = ['011000110','111101111','111111111','111111111','011111110','001111100','000111000','000010000'];
+    const makeHeart = fill => makeTex(c => {
+      for(let y=0;y<8;y++) for(let x=0;x<9;x++) if(HEART_MASK[y][x]==='1'){ c.fillStyle='#1f0b0b'; c.fillRect(x,y,1,1); }
+      for(let y=1;y<7;y++) for(let x=1;x<8;x++) if(HEART_MASK[y][x]==='1' && HEART_MASK[y-1][x]==='1' && HEART_MASK[y+1][x]==='1' && HEART_MASK[y][x-1]==='1' && HEART_MASK[y][x+1]==='1'){
+        c.fillStyle = (fill===2 || (fill===1 && x<=4)) ? ((x===2&&y===2)?'#ff9999':'#e11d48') : '#3b2f2f';
+        c.fillRect(x,y,1,1);
+      }
+    }, 9, 8);
+    const HEART_FULL = makeHeart(2), HEART_HALF = makeHeart(1), HEART_EMPTY = makeHeart(0);
+    function renderHearts() {
+      const wrap = document.getElementById('hearts'); wrap.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const cv = document.createElement('canvas'); cv.width = 9; cv.height = 8;
+        const val = player.hp - i * 2;
+        cv.getContext('2d').drawImage(val >= 2 ? HEART_FULL : (val === 1 ? HEART_HALF : HEART_EMPTY), 0, 0);
+        wrap.appendChild(cv);
+      }
+    }
+
     // =========================
-    // 2. НАСТРОЙКИ И ЗВУКИ
+    // 2. НАСТРОЙКИ, ЗВУК И СКИН
     // =========================
     const settings = { fpsCap: 60, vsync: true, shader: 'nice', viewDist: 48 };
-    const savedSettings = localStorage.getItem('mc67_settings');
-    if (savedSettings) try { Object.assign(settings, JSON.parse(savedSettings)); } catch {}
-
+    try { Object.assign(settings, JSON.parse(localStorage.getItem('mc67_settings') || '{}')); } catch {}
     function applySettings() {
       document.body.className = settings.shader === 'nice' ? 'shader-nice' : (settings.shader === 'ultra' ? 'shader-ultra' : '');
-      scene.fog.near = Math.max(12, settings.viewDist * 0.5);
-      scene.fog.far = settings.viewDist;
+      scene.fog.near = Math.max(12, settings.viewDist * 0.5); scene.fog.far = settings.viewDist;
       sun.intensity = settings.shader === 'ultra' ? 1.15 : (settings.shader === 'nice' ? 0.9 : 0.72);
-      hemi.intensity = settings.shader === 'off' ? 0.95 : 0.82;
       localStorage.setItem('mc67_settings', JSON.stringify(settings));
     }
 
     let audioCtx = null;
-    function playTone(freq, dur = 0.08, type = 'square', vol = 0.05) {
+    function playTone(freq, dur=0.08, type='square', vol=0.05) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq; g.gain.value = vol;
-        o.connect(g); g.connect(audioCtx.destination); o.start();
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        o.stop(audioCtx.currentTime + dur);
+        o.type=type; o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(audioCtx.destination); o.start();
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur);
       } catch {}
     }
 
+    const DEFAULT_SKIN = {
+      head: Array(64).fill('#e6b89c').map((v,i)=> (i===18||i===21)?'#111827':(i>=42&&i<=45)?'#9a6b4c':v),
+      hair: Array(64).fill('#4a2e19'),
+      shirt: Array(64).fill('#0ea5e9'),
+      pants: Array(64).fill('#1e3a8a')
+    };
+    let mySkin = JSON.parse(localStorage.getItem('mc67_skin') || 'null') || JSON.parse(JSON.stringify(DEFAULT_SKIN));
+
+    function skinArrayToTex(arr) {
+      return toTex(makeTex(c => { for (let i=0;i<64;i++) px(c, i%8, Math.floor(i/8), arr[i]); }, 8, 8));
+    }
+
     // =========================
-    // 3. THREE.JS СЦЕНА
+    // 3. THREE.JS СЦЕНА И МОДЕЛЬКИ
     // =========================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x78a7ff);
     scene.fog = new THREE.Fog(0x78a7ff, 24, 48);
 
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 140);
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     document.body.appendChild(renderer.domElement);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x444455, 0.85);
-    scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff5d6, 0.9);
-    sun.position.set(28, 46, 20);
-    scene.add(sun);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x444455, 0.85); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff5d6, 0.9); sun.position.set(28, 46, 20); scene.add(sun);
 
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const selMesh = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)),
-      new THREE.LineBasicMaterial({ color: 0x000000 })
-    );
-    selMesh.visible = false;
-    scene.add(selMesh);
+    const selMesh = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02,1.02,1.02)), new THREE.LineBasicMaterial({ color: 0x000000 }));
+    selMesh.visible = false; scene.add(selMesh);
+    const crackMesh = new THREE.Mesh(new THREE.BoxGeometry(1.015,1.015,1.015), CRACK_MATS[0]);
+    crackMesh.visible = false; scene.add(crackMesh);
 
-    // =========================
-    // 4. МОДЕЛЬКИ ПЕРСОНАЖЕЙ И ДРАКОНА
-    // =========================
-    function createCharacterModel(name, shirtColor = '#22a6b3') {
+    function createCharacterModel(name, skinObj, fallbackShirt='#22a6b3') {
       const g = new THREE.Group();
-      const skinMat = new THREE.MeshLambertMaterial({ color: 0xe6b89c });
-      const hairMat = new THREE.MeshLambertMaterial({ color: 0x4a2e19 });
-      const shirtMat = new THREE.MeshLambertMaterial({ color: shirtColor });
-      const pantsMat = new THREE.MeshLambertMaterial({ color: 0x1e3a8a });
+      const headMat = skinObj ? new THREE.MeshLambertMaterial({ map: skinArrayToTex(skinObj.head) }) : new THREE.MeshLambertMaterial({ color: 0xe6b89c });
+      const hairMat = skinObj ? new THREE.MeshLambertMaterial({ map: skinArrayToTex(skinObj.hair) }) : new THREE.MeshLambertMaterial({ color: 0x4a2e19 });
+      const shirtMat = skinObj ? new THREE.MeshLambertMaterial({ map: skinArrayToTex(skinObj.shirt) }) : new THREE.MeshLambertMaterial({ color: fallbackShirt });
+      const pantsMat = skinObj ? new THREE.MeshLambertMaterial({ map: skinArrayToTex(skinObj.pants) }) : new THREE.MeshLambertMaterial({ color: 0x1e3a8a });
 
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.72, 0.28), shirtMat);
-      torso.position.y = 1.08;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
-      head.position.y = 1.67;
-      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.48), hairMat);
-      hair.position.y = 1.87;
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), eyeMat);
-      eyeL.position.set(-0.1, 1.68, -0.23);
-      const eyeR = eyeL.clone(); eyeR.position.x = 0.1;
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.72, 0.25), shirtMat); torso.position.y = 1.08;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), [headMat,headMat,hairMat,headMat,headMat,headMat]); head.position.y = 1.69;
+      const armL = new THREE.Group(); armL.position.set(-0.375, 1.4, 0);
+      const armLM = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.72, 0.25), shirtMat); armLM.position.y = -0.32; armL.add(armLM);
+      const armR = new THREE.Group(); armR.position.set(0.375, 1.4, 0);
+      const armRM = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.72, 0.25), shirtMat); armRM.position.y = -0.32; armR.add(armRM);
+      const legL = new THREE.Group(); legL.position.set(-0.125, 0.72, 0);
+      const legLM = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.72, 0.25), pantsMat); legLM.position.y = -0.36; legL.add(legLM);
+      const legR = new THREE.Group(); legR.position.set(0.125, 0.72, 0);
+      const legRM = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.72, 0.25), pantsMat); legRM.position.y = -0.36; legR.add(legRM);
 
-      const armL = new THREE.Group(); armL.position.set(-0.37, 1.4, 0);
-      const armLM = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.22), shirtMat);
-      armLM.position.y = -0.32; armL.add(armLM);
-      const armR = new THREE.Group(); armR.position.set(0.37, 1.4, 0);
-      const armRM = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.22), shirtMat);
-      armRM.position.y = -0.32; armR.add(armRM);
-
-      const legL = new THREE.Group(); legL.position.set(-0.13, 0.72, 0);
-      const legLM = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.72, 0.23), pantsMat);
-      legLM.position.y = -0.36; legL.add(legLM);
-      const legR = new THREE.Group(); legR.position.set(0.13, 0.72, 0);
-      const legRM = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.72, 0.23), pantsMat);
-      legRM.position.y = -0.36; legR.add(legRM);
-
-      g.add(torso, head, hair, eyeL, eyeR, armL, armR, legL, legR);
-      g.userData = { armL, armR, legL, legR, head };
+      g.add(torso, head, armL, armR, legL, legR);
+      g.userData = { head, torso, armL, armR, legL, legR, headMat, hairMat, shirtMat, pantsMat };
 
       if (name) {
-        const nc = document.createElement('canvas'); nc.width = 256; nc.height = 64;
-        const nctx = nc.getContext('2d');
-        nctx.fillStyle = 'rgba(0,0,0,0.52)'; nctx.fillRect(0, 12, 256, 40);
-        nctx.fillStyle = '#fff'; nctx.font = 'bold 28px Courier New'; nctx.textAlign = 'center';
-        nctx.fillText(name, 128, 42);
+        const nc = makeTex(nctx => {
+          nctx.fillStyle='rgba(0,0,0,0.52)'; nctx.fillRect(0,12,256,40);
+          nctx.fillStyle='#fff'; nctx.font='bold 28px Courier New'; nctx.textAlign='center'; nctx.fillText(name,128,42);
+        }, 256, 64);
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(nc) }));
-        sp.position.y = 2.25; sp.scale.set(2, 0.5, 1);
-        g.add(sp);
+        sp.position.y = 2.28; sp.scale.set(2,0.5,1); g.add(sp);
       }
       return g;
     }
 
-    const myModel = createCharacterModel('', '#10b981');
+    const myModel = createCharacterModel('', mySkin);
     scene.add(myModel);
 
-    // Детализированный Эндер-Дракон (только в Энде!)
+    // Эндер-Дракон
     const bossGroup = new THREE.Group();
-    const dDark = new THREE.MeshLambertMaterial({ color: 0x15101f });
-    const dMid = new THREE.MeshLambertMaterial({ color: 0x2d1d42 });
-    const dEye = new THREE.MeshBasicMaterial({ color: 0xf0abfc });
-
-    const dBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 4.2), dDark);
-    const dSpine1 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.6), dMid); dSpine1.position.set(0, 0.85, -1);
-    const dSpine2 = dSpine1.clone(); dSpine2.position.z = 0;
-    const dSpine3 = dSpine1.clone(); dSpine3.position.z = 1;
-    const dNeck = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 2.2), dDark); dNeck.position.set(0, 0.35, 2.8);
-    const dHead = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, 1.6), dDark); dHead.position.set(0, 0.45, 4.2);
-    const dJaw = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.35, 1.2), dMid); dJaw.position.set(0, -0.15, 4.35);
-    const dHornL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.3), dMid); dHornL.position.set(-0.4, 1.15, 3.8);
-    const dHornR = dHornL.clone(); dHornR.position.x = 0.4;
-    const dEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.1), dEye); dEyeL.position.set(-0.35, 0.55, 5.0);
+    const dDark = new THREE.MeshLambertMaterial({ color: 0x15101f }), dMid = new THREE.MeshLambertMaterial({ color: 0x2d1d42 });
+    const dBody = new THREE.Mesh(new THREE.BoxGeometry(2.2,1.3,4.2), dDark);
+    const dNeck = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,2.2), dDark); dNeck.position.set(0,0.35,2.8);
+    const dHead = new THREE.Mesh(new THREE.BoxGeometry(1.3,1.0,1.6), dDark); dHead.position.set(0,0.45,4.2);
+    const dEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.2,0.1), new THREE.MeshBasicMaterial({ color: 0xf0abfc })); dEyeL.position.set(-0.35,0.55,5.0);
     const dEyeR = dEyeL.clone(); dEyeR.position.x = 0.35;
-    const dTail = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 3.6), dDark); dTail.position.set(0, 0, -3.7);
-    const wingL = new THREE.Group(); wingL.position.set(-1.1, 0.4, 0.5);
-    const wingLM = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 2.2), dMid); wingLM.position.x = -2.1; wingL.add(wingLM);
-    const wingR = new THREE.Group(); wingR.position.set(1.1, 0.4, 0.5);
-    const wingRM = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 2.2), dMid); wingRM.position.x = 2.1; wingR.add(wingRM);
-
-    bossGroup.add(dBody, dSpine1, dSpine2, dSpine3, dNeck, dHead, dJaw, dHornL, dHornR, dEyeL, dEyeR, dTail, wingL, wingR);
-    bossGroup.visible = false;
-    scene.add(bossGroup);
-
-    const bossState = { hp: 200, maxHp: 200, alive: true, x: 0, y: 20, z: -12, angle: 0 };
+    const wingL = new THREE.Group(); wingL.position.set(-1.1,0.4,0.5); const wLM = new THREE.Mesh(new THREE.BoxGeometry(4.2,0.18,2.2), dMid); wLM.position.x=-2.1; wingL.add(wLM);
+    const wingR = new THREE.Group(); wingR.position.set(1.1,0.4,0.5); const wRM = new THREE.Mesh(new THREE.BoxGeometry(4.2,0.18,2.2), dMid); wRM.position.x=2.1; wingR.add(wRM);
+    bossGroup.add(dBody, dNeck, dHead, dEyeL, dEyeR, wingL, wingR);
+    bossGroup.visible = false; scene.add(bossGroup);
+    const bossState = { hp: 200, maxHp: 200, alive: true, x: 0, y: 18, z: -10, angle: 0 };
 
     // =========================
-    // 5. МИРЫ: ОБЫЧНЫЙ, АД, ЭНД
+    // 4. МИРЫ (ОБЫЧНЫЙ, АД, ЭНД)
     // =========================
-    const WORLD_RADIUS = 24;
-    const WATER_LEVEL = 6;
-    let worldSeed = 67067;
-    let currentDim = 'overworld';
-
+    const WORLD_RADIUS = 24, WATER_LEVEL = 6;
+    let worldSeed = 67067, currentDim = 'overworld';
     const dimBlocks = { overworld: new Map(), nether: new Map(), end: new Map() };
     const meshes = new Map();
-    const keyOf = (x, y, z) => `${x},${y},${z}`;
+    const keyOf = (x,y,z) => `${x},${y},${z}`;
     const blocks = () => dimBlocks[currentDim];
-    const getBlock = (x, y, z) => blocks().get(keyOf(x, y, z)) || BLOCK.AIR;
-    const isSolid = (x, y, z) => { const id = getBlock(x, y, z); return id !== BLOCK.AIR && BLOCK_INFO[id]?.solid; };
+    const getBlock = (x,y,z) => blocks().get(keyOf(x,y,z)) || BLOCK.AIR;
+    const isSolid = (x,y,z) => { const id = getBlock(x,y,z); return id !== BLOCK.AIR && BLOCK_INFO[id]?.solid; };
 
-    function hasExposedFace(x, y, z) {
+    function hasExposedFace(x,y,z) {
       return [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].some(([dx,dy,dz]) => {
-        const n = getBlock(x+dx, y+dy, z+dz);
-        return n === BLOCK.AIR || n === BLOCK.WATER || n === BLOCK.LAVA || n === BLOCK.GLASS || n === BLOCK.PORTAL_NETHER || n === BLOCK.PORTAL_END;
+        const n = getBlock(x+dx,y+dy,z+dz);
+        return n===BLOCK.AIR || n===BLOCK.WATER || n===BLOCK.LAVA || n===BLOCK.GLASS || n===BLOCK.PORTAL_NETHER || n===BLOCK.PORTAL_END || n===BLOCK.TORCH;
       });
     }
 
-    function updateBlockMesh(x, y, z) {
-      const k = keyOf(x, y, z);
-      const ex = meshes.get(k);
-      const id = getBlock(x, y, z);
-      if (id === BLOCK.AIR || !hasExposedFace(x, y, z)) {
-        if (ex) { scene.remove(ex); meshes.delete(k); }
-        return;
-      }
+    function updateBlockMesh(x,y,z) {
+      const k = keyOf(x,y,z), ex = meshes.get(k), id = getBlock(x,y,z);
+      if (id === BLOCK.AIR || !hasExposedFace(x,y,z)) { if (ex) { scene.remove(ex); meshes.delete(k); } return; }
       if (!ex) {
-        const m = new THREE.Mesh(boxGeo, BLOCK_MATERIALS[id]);
-        m.position.set(x + 0.5, y + 0.5, z + 0.5);
-        m.userData = { x, y, z, id };
-        scene.add(m); meshes.set(k, m);
-      } else if (ex.userData.id !== id) {
-        ex.material = BLOCK_MATERIALS[id]; ex.userData.id = id;
-      }
+        const geo = id === BLOCK.TORCH ? new THREE.BoxGeometry(0.18,0.65,0.18) : boxGeo;
+        const m = new THREE.Mesh(geo, BLOCK_MATERIALS[id]);
+        m.position.set(x+0.5, y + (id===BLOCK.TORCH?0.32:0.5), z+0.5);
+        m.userData = { x,y,z,id }; scene.add(m); meshes.set(k, m);
+      } else if (ex.userData.id !== id) { ex.material = BLOCK_MATERIALS[id]; ex.userData.id = id; }
     }
 
-    function setBlock(x, y, z, id, broadcast = false) {
-      x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
-      if (y < 0 || y >= 64) return;
-      const k = keyOf(x, y, z);
-      if (id === BLOCK.AIR) blocks().delete(k); else blocks().set(k, id);
-      updateBlockMesh(x, y, z);
+    function setBlock(x,y,z,id,broadcast=false) {
+      x=Math.floor(x); y=Math.floor(y); z=Math.floor(z); if (y<0||y>=64) return;
+      const k = keyOf(x,y,z); if (id===BLOCK.AIR) blocks().delete(k); else blocks().set(k,id);
+      updateBlockMesh(x,y,z);
       [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(([dx,dy,dz]) => updateBlockMesh(x+dx,y+dy,z+dz));
-      if (broadcast && currentDim === 'overworld') wsSendMsg({ type: 'setBlock', x, y, z, id });
+      if (broadcast && currentDim==='overworld') wsSendMsg({ type:'setBlock', x,y,z,id });
     }
 
-    function noise2(x, z) {
-      return Math.sin(x * 0.14 + worldSeed * 0.01) * Math.cos(z * 0.14 - worldSeed * 0.01) + Math.sin((x + z) * 0.07) * 0.5;
-    }
-    function hash3(x, y, z) {
-      const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + worldSeed) * 43758.5453;
-      return h - Math.floor(h);
-    }
+    const noise2 = (x,z) => Math.sin(x*0.14+worldSeed*0.01)*Math.cos(z*0.14-worldSeed*0.01) + Math.sin((x+z)*0.07)*0.5;
+    const hash3 = (x,y,z) => { const h = Math.sin(x*127.1+y*311.7+z*74.7+worldSeed)*43758.5453; return h-Math.floor(h); };
 
-    function buildPortalFrame(map, bx, by, bz, portalId) {
-      for (let i = 0; i < 4; i++) {
-        map.set(keyOf(bx + i, by, bz), BLOCK.OBSIDIAN);
-        map.set(keyOf(bx + i, by + 4, bz), BLOCK.OBSIDIAN);
-      }
-      for (let j = 1; j <= 3; j++) {
-        map.set(keyOf(bx, by + j, bz), BLOCK.OBSIDIAN);
-        map.set(keyOf(bx + 3, by + j, bz), BLOCK.OBSIDIAN);
-        map.set(keyOf(bx + 1, by + j, bz), portalId);
-        map.set(keyOf(bx + 2, by + j, bz), portalId);
-      }
+    function buildPortal(map, bx, by, bz, pid) {
+      for (let i=0;i<4;i++){ map.set(keyOf(bx+i,by,bz),BLOCK.OBSIDIAN); map.set(keyOf(bx+i,by+4,bz),BLOCK.OBSIDIAN); }
+      for (let j=1;j<=3;j++){ map.set(keyOf(bx,by+j,bz),BLOCK.OBSIDIAN); map.set(keyOf(bx+3,by+j,bz),BLOCK.OBSIDIAN); map.set(keyOf(bx+1,by+j,bz),pid); map.set(keyOf(bx+2,by+j,bz),pid); }
     }
 
     function generateAllDimensions() {
-      // 1. Обычный мир
       const ow = dimBlocks.overworld; ow.clear();
-      for (let x = -WORLD_RADIUS; x <= WORLD_RADIUS; x++) {
-        for (let z = -WORLD_RADIUS; z <= WORLD_RADIUS; z++) {
-          let h = Math.floor(8 + noise2(x, z) * 3.0);
-          if (Math.hypot(x, z + 6) < 6) h = 9;
-          for (let y = 0; y <= h; y++) {
-            let id = BLOCK.STONE;
-            if (y === 0) id = BLOCK.BEDROCK;
-            else if (y === h) id = h <= WATER_LEVEL ? BLOCK.SAND : BLOCK.GRASS;
-            else if (y >= h - 2) id = h <= WATER_LEVEL ? BLOCK.SAND : BLOCK.DIRT;
-            else {
-              const r = hash3(x, y, z);
-              if (r < 0.02 && y < 6) id = BLOCK.DIAMOND;
-              else if (r < 0.06 && y < 8) id = BLOCK.IRON;
-              else if (r < 0.11) id = BLOCK.COAL;
-            }
-            ow.set(keyOf(x, y, z), id);
-          }
-          if (h < WATER_LEVEL) for (let y = h + 1; y <= WATER_LEVEL; y++) ow.set(keyOf(x, y, z), BLOCK.WATER);
-          if (h > WATER_LEVEL && Math.hypot(x, z + 6) > 6 && Math.abs(x) < WORLD_RADIUS - 3 && Math.abs(z) < WORLD_RADIUS - 3 && hash3(x, 99, z) < 0.026) {
-            for (let t = 1; t <= 4; t++) ow.set(keyOf(x, h + t, z), BLOCK.WOOD);
-            for (let lx = -2; lx <= 2; lx++) for (let lz = -2; lz <= 2; lz++) for (let ly = 3; ly <= 5; ly++) {
-              if (Math.abs(lx) + Math.abs(lz) + (ly === 5 ? 1 : 0) <= 3 && !ow.has(keyOf(x+lx, h+ly, z+lz))) ow.set(keyOf(x+lx, h+ly, z+lz), BLOCK.LEAVES);
-            }
-          }
+      for (let x=-WORLD_RADIUS;x<=WORLD_RADIUS;x++) for (let z=-WORLD_RADIUS;z<=WORLD_RADIUS;z++) {
+        let h = Math.floor(8 + noise2(x,z)*3); if (Math.hypot(x,z+6)<6) h=9;
+        for (let y=0;y<=h;y++) {
+          let id = BLOCK.STONE;
+          if (y===0) id=BLOCK.BEDROCK;
+          else if (y===h) id = h<=WATER_LEVEL ? BLOCK.SAND : BLOCK.GRASS;
+          else if (y>=h-2) id = h<=WATER_LEVEL ? BLOCK.SAND : BLOCK.DIRT;
+          else { const r = hash3(x,y,z); if (r<0.018&&y<5) id=BLOCK.DIAMOND; else if (r<0.04&&y<6) id=BLOCK.GOLD_ORE; else if (r<0.08&&y<8) id=BLOCK.IRON; else if (r<0.13) id=BLOCK.COAL; }
+          ow.set(keyOf(x,y,z), id);
+        }
+        if (h<WATER_LEVEL) for (let y=h+1;y<=WATER_LEVEL;y++) ow.set(keyOf(x,y,z),BLOCK.WATER);
+        if (h>WATER_LEVEL && Math.hypot(x,z+6)>6 && Math.abs(x)<WORLD_RADIUS-3 && Math.abs(z)<WORLD_RADIUS-3 && hash3(x,99,z)<0.028) {
+          for (let t=1;t<=4;t++) ow.set(keyOf(x,h+t,z),BLOCK.WOOD);
+          for (let lx=-2;lx<=2;lx++) for (let lz=-2;lz<=2;lz++) for (let ly=3;ly<=5;ly++)
+            if (Math.abs(lx)+Math.abs(lz)+(ly===5?1:0)<=3 && !ow.has(keyOf(x+lx,h+ly,z+lz))) ow.set(keyOf(x+lx,h+ly,z+lz),BLOCK.LEAVES);
         }
       }
-      buildPortalFrame(ow, -5, 10, -8, BLOCK.PORTAL_NETHER);
-      buildPortalFrame(ow, 2, 10, -8, BLOCK.PORTAL_END);
+      buildPortal(ow, -5, 10, -8, BLOCK.PORTAL_NETHER);
+      buildPortal(ow, 2, 10, -8, BLOCK.PORTAL_END);
 
-      // 2. Ад
       const nt = dimBlocks.nether; nt.clear();
-      for (let x = -18; x <= 18; x++) for (let z = -18; z <= 18; z++) {
-        const h = Math.floor(7 + noise2(x * 1.3, z * 1.3) * 2.5);
-        for (let y = 0; y <= h; y++) {
-          if (y === 0) nt.set(keyOf(x, y, z), BLOCK.BEDROCK);
-          else if (y === h && hash3(x, 42, z) < 0.25) nt.set(keyOf(x, y, z), BLOCK.SOULSAND);
-          else nt.set(keyOf(x, y, z), BLOCK.NETHERRACK);
-        }
-        if (h < 5) for (let y = h + 1; y <= 5; y++) nt.set(keyOf(x, y, z), BLOCK.LAVA);
-        if (hash3(x, 77, z) < 0.02) {
-          nt.set(keyOf(x, h + 1, z), BLOCK.NETHERRACK);
-          nt.set(keyOf(x, h + 2, z), BLOCK.GLOWSTONE);
-        }
+      for (let x=-18;x<=18;x++) for (let z=-18;z<=18;z++) {
+        const h = Math.floor(7+noise2(x*1.3,z*1.3)*2.5);
+        for (let y=0;y<=h;y++) nt.set(keyOf(x,y,z), y===0?BLOCK.BEDROCK:(y===h&&hash3(x,42,z)<0.25?BLOCK.SOULSAND:BLOCK.NETHERRACK));
+        if (h<5) for (let y=h+1;y<=5;y++) nt.set(keyOf(x,y,z),BLOCK.LAVA);
+        if (hash3(x,77,z)<0.02) { nt.set(keyOf(x,h+1,z),BLOCK.NETHER_BRICKS); nt.set(keyOf(x,h+2,z),BLOCK.GLOWSTONE); }
       }
-      buildPortalFrame(nt, -2, 8, -4, BLOCK.PORTAL_NETHER);
+      buildPortal(nt, -2, 8, -4, BLOCK.PORTAL_NETHER);
 
-      // 3. Энд
       const en = dimBlocks.end; en.clear();
-      for (let x = -16; x <= 16; x++) for (let z = -16; z <= 16; z++) {
-        if (Math.hypot(x, z) <= 15) {
-          for (let y = 4; y <= 8; y++) en.set(keyOf(x, y, z), BLOCK.ENDSTONE);
-        }
-      }
-      [[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([px,pz]) => {
-        for (let y = 9; y <= 17; y++) en.set(keyOf(px, y, pz), BLOCK.OBSIDIAN);
-        en.set(keyOf(px, 18, pz), BLOCK.GLOWSTONE);
-      });
-      buildPortalFrame(en, -2, 9, 10, BLOCK.PORTAL_END);
+      for (let x=-16;x<=16;x++) for (let z=-16;z<=16;z++) if (Math.hypot(x,z)<=15) for (let y=4;y<=8;y++) en.set(keyOf(x,y,z),BLOCK.ENDSTONE);
+      [[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([px,pz])=>{ for(let y=9;y<=17;y++) en.set(keyOf(px,y,pz),BLOCK.OBSIDIAN); en.set(keyOf(px,18,pz),BLOCK.GLOWSTONE); });
+      buildPortal(en, -2, 9, 10, BLOCK.PORTAL_END);
     }
 
     function rebuildCurrentDimMeshes() {
       meshes.forEach(m => scene.remove(m)); meshes.clear();
-      blocks().forEach((_, k) => {
-        const [x, y, z] = k.split(',').map(Number);
-        updateBlockMesh(x, y, z);
-      });
+      blocks().forEach((_,k) => { const [x,y,z]=k.split(',').map(Number); updateBlockMesh(x,y,z); });
     }
 
     function switchDimension(dim) {
-      if (currentDim === dim) return;
-      currentDim = dim;
+      if (currentDim===dim) return; currentDim=dim;
       const badge = document.getElementById('dim-badge');
-      const goal = document.getElementById('goal-hint');
-      if (dim === 'overworld') {
-        scene.background.set(0x78a7ff); scene.fog.color.set(0x78a7ff);
-        badge.textContent = 'Мир'; badge.style.background = '#16a34a';
-        goal.textContent = 'Войди в портал Ада или Энда';
-        player.x = 0; player.y = 13; player.z = 2;
-      } else if (dim === 'nether') {
-        scene.background.set(0x450a0a); scene.fog.color.set(0x5c1111);
-        badge.textContent = 'Ад'; badge.style.background = '#b91c1c';
-        goal.textContent = 'Добывай светокамень и песок душ';
-        player.x = 0; player.y = 13; player.z = 2;
-      } else {
-        scene.background.set(0x0b0718); scene.fog.color.set(0x110b26);
-        badge.textContent = 'Энд'; badge.style.background = '#7e22ce';
-        goal.textContent = 'Победи Эндер-Дракона!';
-        player.x = 0; player.y = 12; player.z = 6;
-      }
-      player.vy = 0; portalCooldown = 2.0;
-      rebuildCurrentDimMeshes();
-      updateBossUI();
-      playTone(420, 0.25, 'triangle', 0.08);
+      if (dim==='overworld') { scene.background.set(0x78a7ff); scene.fog.color.set(0x78a7ff); badge.textContent='Мир'; badge.style.background='#16a34a'; player.x=0; player.y=13; player.z=2; }
+      else if (dim==='nether') { scene.background.set(0x450a0a); scene.fog.color.set(0x5c1111); badge.textContent='Ад'; badge.style.background='#b91c1c'; player.x=0; player.y=13; player.z=2; }
+      else { scene.background.set(0x0b0718); scene.fog.color.set(0x110b26); badge.textContent='Энд'; badge.style.background='#7e22ce'; player.x=0; player.y=12; player.z=6; }
+      player.vy=0; portalCooldown=2; rebuildCurrentDimMeshes(); updateBossUI(); playTone(420,0.25,'triangle',0.08);
     }
 
     function updateBossUI() {
-      const wrap = document.getElementById('boss-bar-wrap');
-      const show = currentDim === 'end' && bossState.alive;
-      wrap.classList.toggle('hidden', !show);
+      const show = currentDim==='end' && bossState.alive;
+      document.getElementById('boss-bar-wrap').classList.toggle('hidden', !show);
       bossGroup.visible = show;
       if (show) {
         document.getElementById('boss-name').textContent = `Эндер-Дракон (${bossState.hp} / ${bossState.maxHp})`;
-        document.getElementById('boss-bar-fill').style.width = `${(bossState.hp / bossState.maxHp) * 100}%`;
+        document.getElementById('boss-bar-fill').style.width = `${(bossState.hp/bossState.maxHp)*100}%`;
       }
     }
 
     // =========================
-    // 6. ИГРОК, ИНВЕНТАРЬ И СОХРАНЕНИЕ
+    // 5. ПУСТОЙ ИНВЕНТАРЬ И СОХРАНЕНИЕ
     // =========================
-    const DEFAULT_INV = [
-      { id: BLOCK.PLANKS, count: 16 }, { id: BLOCK.COBBLE, count: 12 }, { id: BLOCK.WOOD, count: 8 },
-      { id: BLOCK.DIRT, count: 16 }, { id: BLOCK.SAND, count: 8 }, { id: BLOCK.OBSIDIAN, count: 6 },
-      { id: BLOCK.COAL, count: 4 }, { id: BLOCK.IRON, count: 4 }, { id: BLOCK.DIAMOND, count: 4 },
-      { id: BLOCK.STICK, count: 4 }, { id: 0, count: 0 }, { id: 0, count: 0 },
-      { id: 0, count: 0 }, { id: 0, count: 0 }, { id: 0, count: 0 },
-      { id: 0, count: 0 }, { id: 0, count: 0 }, { id: 0, count: 0 }
-    ];
+    const emptyInv = () => Array.from({ length: 27 }, () => ({ id: 0, count: 0 }));
+    let inv = JSON.parse(localStorage.getItem('mc67_inv_v2') || 'null') || emptyInv();
+    let selectedSlot = 0, camMode = 0, portalCooldown = 0;
 
-    let inv = JSON.parse(localStorage.getItem('mc67_inv') || 'null') || JSON.parse(JSON.stringify(DEFAULT_INV));
-    let selectedSlot = 0;
-    let camMode = 0; // 0=1е лицо, 1=3е лицо(сзади), 2=2е лицо(спереди)
-    let portalCooldown = 0;
-
-    const player = {
-      x: 0, y: 13, z: 2, vy: 0, yaw: 0, pitch: 0,
-      onGround: false, hp: 20, maxHp: 20, highestY: 13,
-      damage: 5, mineSpeed: 1, toolName: 'Рука'
-    };
-
-    function saveInv() { localStorage.setItem('mc67_inv', JSON.stringify(inv)); }
+    const player = { x:0, y:13, z:2, vy:0, yaw:0, pitch:0, onGround:false, hp:20, maxHp:20, highestY:13, damage:1, toolType:'none', toolMult:1, toolName:'Пусто' };
+    const saveInv = () => localStorage.setItem('mc67_inv_v2', JSON.stringify(inv));
 
     function updateActiveTool() {
       const s = inv[selectedSlot];
-      if (!s || s.count <= 0) { player.toolName = 'Рука'; player.damage = 5; player.mineSpeed = 1; }
-      else if (s.id === BLOCK.SWORD_DIAMOND) { player.toolName = 'Алмазный меч'; player.damage = 35; player.mineSpeed = 3; }
-      else if (s.id === BLOCK.SWORD_IRON) { player.toolName = 'Железный меч'; player.damage = 20; player.mineSpeed = 2.2; }
-      else if (s.id === BLOCK.SWORD_STONE) { player.toolName = 'Каменный меч'; player.damage = 12; player.mineSpeed = 1.6; }
-      else { player.toolName = BLOCK_INFO[s.id]?.name || 'Предмет'; player.damage = 5; player.mineSpeed = 1.1; }
+      if (!s || s.count<=0) { player.toolName='Пусто'; player.damage=1; player.toolType='none'; player.toolMult=1; }
+      else if (ITEM_INFO[s.id]) { const info=ITEM_INFO[s.id]; player.toolName=info.name; player.damage=info.dmg; player.toolType=info.type; player.toolMult=info.mult; }
+      else { player.toolName=BLOCK_INFO[s.id]?.name||'Блок'; player.damage=1; player.toolType='none'; player.toolMult=1; }
       document.getElementById('tool-badge').textContent = `В руке: ${player.toolName} (урон: ${player.damage})`;
     }
 
-    function addItem(id, amount = 1) {
-      let s = inv.find(x => x.id === id && x.count > 0);
+    function addItem(id, amount=1) {
+      if (!id) return;
+      let s = inv.find(x => x.id===id && x.count>0 && x.count<64);
       if (s) s.count += amount;
-      else {
-        const empty = inv.find(x => x.count === 0);
-        if (empty) { empty.id = id; empty.count = amount; }
-      }
+      else { const e = inv.find(x => x.count===0); if (e) { e.id=id; e.count=amount; } }
       saveInv(); renderHotbar();
     }
 
     function drawSlotContent(el, item) {
-      el.innerHTML = '';
-      if (item && item.count > 0 && ICON_CANVAS[item.id]) {
-        const ic = document.createElement('canvas'); ic.width = 16; ic.height = 16;
-        ic.getContext('2d').drawImage(ICON_CANVAS[item.id], 0, 0);
+      el.innerHTML='';
+      if (item && item.count>0 && ICON_CANVAS[item.id]) {
+        const ic = document.createElement('canvas'); ic.width=16; ic.height=16; ic.getContext('2d').drawImage(ICON_CANVAS[item.id],0,0);
         el.appendChild(ic);
-        const cnt = document.createElement('span'); cnt.className = 'slot-count'; cnt.textContent = item.count;
-        el.appendChild(cnt);
+        if (item.count>1) { const cnt=document.createElement('span'); cnt.className='slot-count'; cnt.textContent=item.count; el.appendChild(cnt); }
       }
     }
 
     function renderHotbar() {
-      const hb = document.getElementById('hotbar'); hb.innerHTML = '';
-      for (let i = 0; i < 9; i++) {
-        const div = document.createElement('div');
-        div.className = 'slot' + (i === selectedSlot ? ' active' : '');
+      const hb = document.getElementById('hotbar'); hb.innerHTML='';
+      for (let i=0;i<9;i++) {
+        const div = document.createElement('div'); div.className='slot'+(i===selectedSlot?' active':'');
         drawSlotContent(div, inv[i]);
-        const key = document.createElement('span'); key.className = 'slot-key'; key.textContent = i + 1;
-        div.appendChild(key);
+        const key=document.createElement('span'); key.className='slot-key'; key.textContent=i+1; div.appendChild(key);
         hb.appendChild(div);
       }
       updateActiveTool();
     }
 
-    function renderHearts() {
-      const full = Math.ceil(player.hp / 2);
-      document.getElementById('hearts').textContent = '❤️'.repeat(Math.max(0, full)) + '🖤'.repeat(Math.max(0, 10 - full));
-    }
-
     // =========================
-    // 7. КРАФТ 3x3 (КАК В МАЙНЕ)
+    // 6. КРАФТ 2x2 И 3x3
     // =========================
-    const craftGrid = Array.from({ length: 9 }, () => ({ id: 0, count: 0 }));
+    let craftSize = 2;
+    let craftGrid = Array.from({ length: 9 }, () => ({ id: 0, count: 0 }));
     let cursorItem = { id: 0, count: 0 };
 
     function updateCursorEl() {
       const el = document.getElementById('cursor-item');
-      if (cursorItem.count > 0 && ICON_CANVAS[cursorItem.id]) {
-        el.style.display = 'block';
-        el.querySelector('canvas').getContext('2d').clearRect(0, 0, 16, 16);
-        el.querySelector('canvas').getContext('2d').drawImage(ICON_CANVAS[cursorItem.id], 0, 0);
-        el.querySelector('span').textContent = cursorItem.count;
-      } else el.style.display = 'none';
+      if (cursorItem.count>0 && ICON_CANVAS[cursorItem.id]) {
+        el.style.display='block'; const ctx=el.querySelector('canvas').getContext('2d');
+        ctx.clearRect(0,0,16,16); ctx.drawImage(ICON_CANVAS[cursorItem.id],0,0);
+        el.querySelector('span').textContent = cursorItem.count>1?cursorItem.count:'';
+      } else el.style.display='none';
     }
-    window.addEventListener('mousemove', e => {
-      const el = document.getElementById('cursor-item');
-      el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px';
-    });
+    window.addEventListener('mousemove', e => { const el=document.getElementById('cursor-item'); el.style.left=e.clientX+'px'; el.style.top=e.clientY+'px'; });
 
     function checkRecipe() {
-      const g = craftGrid.map(s => s.count > 0 ? s.id : 0);
-      const nonEmpty = g.filter(x => x !== 0);
-      if (nonEmpty.length === 0) return null;
-      // 1 Бревно -> 4 Доски
-      if (nonEmpty.length === 1 && nonEmpty[0] === BLOCK.WOOD) return { id: BLOCK.PLANKS, count: 4 };
-      // 1 Песок -> 2 Стекла
-      if (nonEmpty.length === 1 && nonEmpty[0] === BLOCK.SAND) return { id: BLOCK.GLASS, count: 2 };
-      // 2 Доски в столбик -> 4 Палки
-      for (let col = 0; col < 3; col++) {
-        for (let row = 0; row < 2; row++) {
-          if (nonEmpty.length === 2 && g[row*3+col] === BLOCK.PLANKS && g[(row+1)*3+col] === BLOCK.PLANKS) {
-            return { id: BLOCK.STICK, count: 4 };
-          }
+      const sz = craftSize;
+      const mat = [];
+      for (let r=0;r<sz;r++) { mat[r]=[]; for (let c=0;c<sz;c++) { const s=craftGrid[r*sz+c]; mat[r][c]=(s&&s.count>0)?s.id:0; } }
+      const flat = mat.flat().filter(x=>x!==0);
+      if (flat.length===0) return null;
+
+      if (flat.length===1 && flat[0]===BLOCK.WOOD) return { id: BLOCK.PLANKS, count: 4 };
+      if (flat.length===1 && flat[0]===BLOCK.SAND) return { id: BLOCK.GLASS, count: 2 };
+      if (flat.length===1 && flat[0]===BLOCK.APPLE) return { id: BLOCK.BREAD, count: 1 };
+      if (flat.length===4 && flat.every(x=>x===BLOCK.COBBLE)) return { id: BLOCK.BRICKS, count: 4 };
+      if (flat.length===4 && flat.every(x=>x===BLOCK.PLANKS)) return { id: BLOCK.CRAFTING_TABLE, count: 1 };
+      if (flat.length===2 && flat.includes(BLOCK.COAL) && flat.includes(BLOCK.STICK)) return { id: BLOCK.TORCH, count: 4 };
+
+      // 2 доски в столбик -> палки
+      for (let r=0;r<sz-1;r++) for (let c=0;c<sz;c++) if (flat.length===2 && mat[r][c]===BLOCK.PLANKS && mat[r+1][c]===BLOCK.PLANKS) return { id: BLOCK.STICK, count: 4 };
+
+      if (sz === 3) {
+        // 9 блоков -> сжатый блок
+        if (flat.length===9) {
+          if (flat.every(x=>x===BLOCK.COAL)) return { id: BLOCK.COAL_BLOCK, count: 1 };
+          if (flat.every(x=>x===BLOCK.IRON)) return { id: BLOCK.IRON_BLOCK, count: 1 };
+          if (flat.every(x=>x===BLOCK.GOLD_ORE)) return { id: BLOCK.GOLD_BLOCK, count: 1 };
+          if (flat.every(x=>x===BLOCK.DIAMOND)) return { id: BLOCK.DIAMOND_BLOCK, count: 1 };
+          if (flat.every(x=>x===BLOCK.NETHERRACK)) return { id: BLOCK.NETHER_BRICKS, count: 4 };
+        }
+        // Печь (8 булыжника по кругу)
+        if (flat.length===8 && mat[1][1]===0 && flat.every(x=>x===BLOCK.COBBLE)) return { id: BLOCK.FURNACE, count: 1 };
+        // Сундук (8 досок по кругу)
+        if (flat.length===8 && mat[1][1]===0 && flat.every(x=>x===BLOCK.PLANKS)) return { id: BLOCK.CHEST, count: 1 };
+        // Книжная полка
+        if (flat.length===9 && mat[0].every(x=>x===BLOCK.PLANKS) && mat[2].every(x=>x===BLOCK.PLANKS) && mat[1].every(x=>x===BLOCK.STICK)) return { id: BLOCK.BOOKSHELF, count: 1 };
+        // Порталы
+        if (flat.length===4 && flat.every(x=>x===BLOCK.OBSIDIAN)) return { id: BLOCK.PORTAL_NETHER, count: 1 };
+        if (flat.length===3 && flat.every(x=>x===BLOCK.DIAMOND) && mat[0][0]===BLOCK.DIAMOND && mat[0][1]===BLOCK.DIAMOND && mat[0][2]===BLOCK.DIAMOND) return { id: BLOCK.PORTAL_END, count: 1 };
+
+        // Инструменты по материалам
+        const tiers = [
+          [BLOCK.PLANKS, BLOCK.PICK_WOOD, BLOCK.SWORD_WOOD, BLOCK.AXE_WOOD, BLOCK.SHOVEL_WOOD],
+          [BLOCK.COBBLE, BLOCK.PICK_STONE, BLOCK.SWORD_STONE, BLOCK.AXE_STONE, BLOCK.SHOVEL_STONE],
+          [BLOCK.IRON, BLOCK.PICK_IRON, BLOCK.SWORD_IRON, BLOCK.AXE_IRON, BLOCK.SHOVEL_IRON],
+          [BLOCK.GOLD_ORE, BLOCK.PICK_GOLD, BLOCK.SWORD_GOLD, BLOCK.AXE_GOLD, BLOCK.SHOVEL_GOLD],
+          [BLOCK.DIAMOND, BLOCK.PICK_DIAMOND, BLOCK.SWORD_DIAMOND, BLOCK.AXE_DIAMOND, BLOCK.SHOVEL_DIAMOND]
+        ];
+        for (const [m, pick, sword, axe, shovel] of tiers) {
+          if (flat.length===5 && mat[0][0]===m && mat[0][1]===m && mat[0][2]===m && mat[1][1]===BLOCK.STICK && mat[2][1]===BLOCK.STICK) return { id: pick, count: 1 };
+          if (flat.length===3 && mat[0][1]===m && mat[1][1]===m && mat[2][1]===BLOCK.STICK) return { id: sword, count: 1 };
+          if (flat.length===5 && mat[0][0]===m && mat[0][1]===m && mat[1][0]===m && mat[1][1]===BLOCK.STICK && mat[2][1]===BLOCK.STICK) return { id: axe, count: 1 };
+          if (flat.length===3 && mat[0][1]===m && mat[1][1]===BLOCK.STICK && mat[2][1]===BLOCK.STICK) return { id: shovel, count: 1 };
         }
       }
-      // Меч в столбик: [mat][mat][stick]
-      for (let col = 0; col < 3; col++) {
-        const a = g[col], b = g[3+col], c = g[6+col];
-        if (nonEmpty.length === 3 && c === BLOCK.STICK && a === b) {
-          if (a === BLOCK.COBBLE) return { id: BLOCK.SWORD_STONE, count: 1 };
-          if (a === BLOCK.IRON) return { id: BLOCK.SWORD_IRON, count: 1 };
-          if (a === BLOCK.DIAMOND) return { id: BLOCK.SWORD_DIAMOND, count: 1 };
-        }
-      }
-      // 4 Обсидиана -> Портал в Ад
-      if (nonEmpty.length === 4 && nonEmpty.every(x => x === BLOCK.OBSIDIAN)) return { id: BLOCK.PORTAL_NETHER, count: 1 };
-      // 3 Алмаза -> Портал в Энд
-      if (nonEmpty.length === 3 && nonEmpty.every(x => x === BLOCK.DIAMOND)) return { id: BLOCK.PORTAL_END, count: 1 };
       return null;
     }
 
     function interactSlot(slot, isRight) {
-      if (cursorItem.count === 0 && slot.count > 0) {
-        cursorItem = { ...slot }; slot.id = 0; slot.count = 0;
-      } else if (cursorItem.count > 0) {
+      if (cursorItem.count===0 && slot.count>0) { cursorItem={...slot}; slot.id=0; slot.count=0; }
+      else if (cursorItem.count>0) {
         const put = isRight ? 1 : cursorItem.count;
-        if (slot.count === 0) {
-          slot.id = cursorItem.id; slot.count = put; cursorItem.count -= put;
-        } else if (slot.id === cursorItem.id) {
-          slot.count += put; cursorItem.count -= put;
-        } else if (!isRight) {
-          const tmp = { ...slot }; slot.id = cursorItem.id; slot.count = cursorItem.count; cursorItem = tmp;
-        }
-        if (cursorItem.count <= 0) { cursorItem.id = 0; cursorItem.count = 0; }
+        if (slot.count===0) { slot.id=cursorItem.id; slot.count=put; cursorItem.count-=put; }
+        else if (slot.id===cursorItem.id) { slot.count+=put; cursorItem.count-=put; }
+        else if (!isRight) { const tmp={...slot}; slot.id=cursorItem.id; slot.count=cursorItem.count; cursorItem=tmp; }
+        if (cursorItem.count<=0) { cursorItem.id=0; cursorItem.count=0; }
       }
       saveInv(); renderCraftUI(); renderHotbar(); updateCursorEl();
     }
 
+    function openCraft(size) {
+      craftSize = size;
+      document.getElementById('craft-title').textContent = size===3 ? 'Верстак 3×3' : 'Инвентарь и крафт 2×2';
+      craftOpen = true;
+      document.getElementById('craft-overlay').classList.remove('hidden');
+      renderCraftUI();
+      document.exitPointerLock?.();
+    }
+
+    function closeCraft() {
+      // Возвращаем предметы из сетки в инвентарь
+      craftGrid.forEach(s => { if (s.count>0) { addItem(s.id, s.count); s.id=0; s.count=0; } });
+      if (cursorItem.count>0) { addItem(cursorItem.id, cursorItem.count); cursorItem.id=0; cursorItem.count=0; }
+      craftOpen = false;
+      document.getElementById('craft-overlay').classList.add('hidden');
+      updateCursorEl();
+      requestLock();
+    }
+
     function renderCraftUI() {
-      const gridEl = document.getElementById('craft-grid'); gridEl.innerHTML = '';
-      craftGrid.forEach(s => {
-        const div = document.createElement('div'); div.className = 'slot';
+      const gridEl = document.getElementById('craft-grid');
+      gridEl.style.gridTemplateColumns = `repeat(${craftSize}, 44px)`;
+      gridEl.innerHTML='';
+      for (let i=0;i<craftSize*craftSize;i++) {
+        const s = craftGrid[i];
+        const div = document.createElement('div'); div.className='slot';
         drawSlotContent(div, s);
-        div.onmousedown = e => { e.preventDefault(); interactSlot(s, e.button === 2); };
+        div.onmousedown = e => { e.preventDefault(); interactSlot(s, e.button===2); };
         div.oncontextmenu = e => e.preventDefault();
         gridEl.appendChild(div);
-      });
+      }
 
       const res = checkRecipe();
       const resEl = document.getElementById('craft-result');
       drawSlotContent(resEl, res);
       resEl.onmousedown = e => {
         e.preventDefault(); if (!res) return;
-        if (cursorItem.count === 0 || cursorItem.id === res.id) {
-          cursorItem.id = res.id; cursorItem.count += res.count;
-          craftGrid.forEach(s => { if (s.count > 0) { s.count--; if (s.count === 0) s.id = 0; } });
-          playTone(580, 0.1, 'triangle');
-          renderCraftUI(); updateCursorEl();
+        if (cursorItem.count===0 || cursorItem.id===res.id) {
+          cursorItem.id=res.id; cursorItem.count+=res.count;
+          for (let i=0;i<craftSize*craftSize;i++) { if (craftGrid[i].count>0) { craftGrid[i].count--; if (craftGrid[i].count===0) craftGrid[i].id=0; } }
+          playTone(580,0.1,'triangle'); renderCraftUI(); updateCursorEl();
         }
       };
 
-      const invEl = document.getElementById('craft-inv'); invEl.innerHTML = '';
-      inv.forEach(s => {
-        const div = document.createElement('div'); div.className = 'slot';
-        drawSlotContent(div, s);
-        div.onmousedown = e => { e.preventDefault(); interactSlot(s, e.button === 2); };
-        div.oncontextmenu = e => e.preventDefault();
-        invEl.appendChild(div);
-      });
+      const mainEl = document.getElementById('inv-main'); mainEl.innerHTML='';
+      const hbEl = document.getElementById('inv-hotbar'); hbEl.innerHTML='';
+      for (let i=9;i<27;i++) {
+        const div = document.createElement('div'); div.className='slot'; drawSlotContent(div, inv[i]);
+        div.onmousedown = e => { e.preventDefault(); interactSlot(inv[i], e.button===2); };
+        div.oncontextmenu = e => e.preventDefault(); mainEl.appendChild(div);
+      }
+      for (let i=0;i<9;i++) {
+        const div = document.createElement('div'); div.className='slot'+(i===selectedSlot?' active':''); drawSlotContent(div, inv[i]);
+        div.onmousedown = e => { e.preventDefault(); interactSlot(inv[i], e.button===2); };
+        div.oncontextmenu = e => e.preventDefault(); hbEl.appendChild(div);
+      }
     }
 
     // =========================
-    // 8. МУЛЬТИПЛЕЕР (WEBSOCKET)
+    // 7. 3D РЕДАКТОР СКИНА
+    // =========================
+    let skinScene, skinCam, skinRen, skinModel, skinDrag=false, skinLastX=0;
+    function initSkinEditor() {
+      const box = document.getElementById('skin-3d');
+      skinScene = new THREE.Scene(); skinScene.background = new THREE.Color(0x0f172a);
+      skinCam = new THREE.PerspectiveCamera(45, 200/240, 0.1, 20); skinCam.position.set(0, 1.3, 4.2); skinCam.lookAt(0, 1.1, 0);
+      skinRen = new THREE.WebGLRenderer({ antialias: false }); skinRen.setSize(200, 240); box.appendChild(skinRen.domElement);
+      skinScene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 1.1));
+      skinModel = createCharacterModel('', mySkin); skinScene.add(skinModel);
+      box.onmousedown = e => { skinDrag=true; skinLastX=e.clientX; };
+      window.addEventListener('mouseup', () => skinDrag=false);
+      window.addEventListener('mousemove', e => { if (skinDrag) { skinModel.rotation.y += (e.clientX-skinLastX)*0.02; skinLastX=e.clientX; } });
+      renderSkinPaint();
+      (function animSkin(){ requestAnimationFrame(animSkin); if(!document.getElementById('skin-overlay').classList.contains('hidden')) skinRen.render(skinScene, skinCam); })();
+    }
+
+    function applySkinToModel(model) {
+      model.userData.headMat.map = skinArrayToTex(mySkin.head); model.userData.headMat.needsUpdate = true;
+      model.userData.hairMat.map = skinArrayToTex(mySkin.hair); model.userData.hairMat.needsUpdate = true;
+      model.userData.shirtMat.map = skinArrayToTex(mySkin.shirt); model.userData.shirtMat.needsUpdate = true;
+      model.userData.pantsMat.map = skinArrayToTex(mySkin.pants); model.userData.pantsMat.needsUpdate = true;
+    }
+
+    function renderSkinPaint() {
+      const part = document.getElementById('skin-part').value;
+      const grid = document.getElementById('skin-paint'); grid.innerHTML='';
+      for (let i=0;i<64;i++) {
+        const d = document.createElement('div'); d.className='skin-px'; d.style.background = mySkin[part][i];
+        d.onmousedown = () => {
+          mySkin[part][i] = document.getElementById('skin-color').value;
+          d.style.background = mySkin[part][i];
+          applySkinToModel(skinModel); applySkinToModel(myModel);
+          localStorage.setItem('mc67_skin', JSON.stringify(mySkin));
+        };
+        grid.appendChild(d);
+      }
+    }
+    document.getElementById('skin-part').onchange = renderSkinPaint;
+
+    // =========================
+    // 8. МУЛЬТИПЛЕЕР (30 Гц + ИНТЕРПОЛЯЦИЯ + АНИМАЦИИ)
     // =========================
     let ws = null, myId = null;
-    const remotePlayers = new Map();
+    const remotePlayers = new Map(); // id -> { model, tx, ty, tz, tyaw, walkPhase }
     const wsSendMsg = obj => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); };
 
     function addChat(name, text) {
       const box = document.getElementById('chat-messages');
-      const line = document.createElement('div'); line.className = 'chat-line';
-      line.textContent = name ? `${name}: ${text}` : text;
-      box.appendChild(line);
+      const line = document.createElement('div'); line.className='chat-line';
+      line.textContent = name ? `${name}: ${text}` : text; box.appendChild(line);
       while (box.children.length > 8) box.removeChild(box.firstChild);
     }
 
+    function spawnRemote(p) {
+      if (p.id===myId || remotePlayers.has(p.id)) return;
+      const model = createCharacterModel(p.name, null, p.color); scene.add(model);
+      remotePlayers.set(p.id, { model, tx: p.x, ty: p.y-1.62, tz: p.z, tyaw: p.yaw, walkPhase: 0 });
+    }
+
     function connectMultiplayer(nick) {
-      if (location.protocol === 'file:') {
-        document.getElementById('net-status').textContent = 'Режим: Одиночный';
-        return;
-      }
-      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      if (location.protocol==='file:') { document.getElementById('net-status').textContent='Режим: Одиночный'; return; }
+      const proto = location.protocol==='https:'?'wss:':'ws:';
       ws = new WebSocket(`${proto}//${location.host}`);
-      ws.onopen = () => {
-        document.getElementById('net-status').textContent = 'Режим: Мультиплеер (онлайн)';
-        wsSendMsg({ type: 'setName', name: nick });
-      };
-      ws.onerror = () => document.getElementById('net-status').textContent = 'Режим: Одиночный (офлайн)';
+      ws.onopen = () => { document.getElementById('net-status').textContent='Режим: Мультиплеер (30 Гц)'; wsSendMsg({ type:'setName', name:nick }); };
+      ws.onerror = () => document.getElementById('net-status').textContent='Режим: Одиночный (офлайн)';
       ws.onmessage = ev => {
         const msg = JSON.parse(ev.data);
-        if (msg.type === 'init') {
+        if (msg.type==='init') {
           myId = msg.id;
-          (msg.changes || []).forEach(([k, id]) => {
-            const [x, y, z] = k.split(',').map(Number);
-            dimBlocks.overworld.set(keyOf(x, y, z), id);
-          });
-          if (currentDim === 'overworld') rebuildCurrentDimMeshes();
+          (msg.changes||[]).forEach(([k,id])=>{ const [x,y,z]=k.split(',').map(Number); dimBlocks.overworld.set(keyOf(x,y,z),id); });
+          if (currentDim==='overworld') rebuildCurrentDimMeshes();
           Object.assign(bossState, msg.boss);
-          (msg.players || []).forEach(p => {
-            if (p.id !== myId && !remotePlayers.has(p.id)) {
-              const av = createCharacterModel(p.name, p.color);
-              scene.add(av); remotePlayers.set(p.id, av);
-            }
-          });
-        } else if (msg.type === 'playerJoined' && msg.player.id !== myId && !remotePlayers.has(msg.player.id)) {
-          const av = createCharacterModel(msg.player.name, msg.player.color);
-          scene.add(av); remotePlayers.set(msg.player.id, av);
-          addChat('', `${msg.player.name} зашёл`);
-        } else if (msg.type === 'playerMoved') {
-          const av = remotePlayers.get(msg.player.id);
-          if (av) {
-            av.position.set(msg.player.x, msg.player.y - 1.62, msg.player.z);
-            av.rotation.y = msg.player.yaw;
-          }
-        } else if (msg.type === 'playerLeft') {
-          const av = remotePlayers.get(msg.id);
-          if (av) { scene.remove(av); remotePlayers.delete(msg.id); }
-        } else if (msg.type === 'blockChanged') {
-          dimBlocks.overworld.set(keyOf(msg.x, msg.y, msg.z), msg.id);
-          if (currentDim === 'overworld') updateBlockMesh(msg.x, msg.y, msg.z);
-        } else if (msg.type === 'bossUpdate') {
-          Object.assign(bossState, msg.boss);
-          updateBossUI();
-        } else if (msg.type === 'bossDefeated') {
-          bossState.alive = false; bossState.hp = 0; updateBossUI(); showWin(msg.killer);
-        } else if (msg.type === 'chat') addChat(msg.name, msg.text);
+          (msg.players||[]).forEach(spawnRemote);
+        } else if (msg.type==='playerJoined') { spawnRemote(msg.player); addChat('', `${msg.player.name} зашёл`); }
+        else if (msg.type==='playerMoved') {
+          const rp = remotePlayers.get(msg.player.id);
+          if (rp) { rp.tx=msg.player.x; rp.ty=msg.player.y-1.62; rp.tz=msg.player.z; rp.tyaw=msg.player.yaw; }
+        } else if (msg.type==='playerLeft') {
+          const rp = remotePlayers.get(msg.id); if (rp) { scene.remove(rp.model); remotePlayers.delete(msg.id); }
+        } else if (msg.type==='blockChanged') {
+          dimBlocks.overworld.set(keyOf(msg.x,msg.y,msg.z), msg.id);
+          if (currentDim==='overworld') updateBlockMesh(msg.x,msg.y,msg.z);
+        } else if (msg.type==='bossUpdate') { Object.assign(bossState, msg.boss); updateBossUI(); }
+        else if (msg.type==='bossDefeated') { bossState.alive=false; bossState.hp=0; updateBossUI(); showWin(msg.killer); }
+        else if (msg.type==='chat') addChat(msg.name, msg.text);
       };
     }
 
     function showWin(killer) {
       document.exitPointerLock?.();
-      document.getElementById('win-text').textContent = `${killer || 'Ты'} победил Эндер-Дракона!`;
+      document.getElementById('win-text').textContent = `${killer||'Ты'} победил Эндер-Дракона!`;
       document.getElementById('win-overlay').classList.remove('hidden');
-      playTone(660, 0.25, 'triangle', 0.1);
+      playTone(660,0.25,'triangle',0.1);
     }
 
     // =========================
-    // 9. УПРАВЛЕНИЕ И МЕНЮ
+    // 9. УПРАВЛЕНИЕ, ESC И FULLSCREEN
     // =========================
     const keys = {};
-    let locked = false, chatOpen = false, craftOpen = false, settingsOpen = false;
+    let started = false, locked = false, chatOpen = false, craftOpen = false, settingsOpen = false, skinOpen = false, pauseOpen = false;
     let isBreaking = false, breakProgress = 0, lastTargetKey = '';
     const raycaster = new THREE.Raycaster(); raycaster.far = 6.5;
 
-    function collidesPlayer(x, y, z) {
-      const r = 0.28;
-      for (let bx = Math.floor(x - r); bx <= Math.floor(x + r); bx++)
-        for (let by = Math.floor(y - 1.62); by <= Math.floor(y + 0.15); by++)
-          for (let bz = Math.floor(z - r); bz <= Math.floor(z + r); bz++)
-            if (isSolid(bx, by, bz)) return true;
+    function requestLock() {
+      if (craftOpen || settingsOpen || skinOpen || chatOpen || pauseOpen || !started) return;
+      try { renderer.domElement.requestPointerLock(); } catch {}
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().then(() => {
+          document.getElementById('fs-hint').style.display = 'block';
+        }).catch(()=>{});
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+    document.addEventListener('fullscreenchange', () => {
+      document.getElementById('fs-hint').style.display = document.fullscreenElement ? 'block' : 'none';
+    });
+
+    function collidesPlayer(x,y,z) {
+      const r=0.28;
+      for (let bx=Math.floor(x-r);bx<=Math.floor(x+r);bx++)
+        for (let by=Math.floor(y-1.62);by<=Math.floor(y+0.15);by++)
+          for (let bz=Math.floor(z-r);bz<=Math.floor(z+r);bz++)
+            if (isSolid(bx,by,bz)) return true;
       return false;
     }
 
-    window.addEventListener('keydown', e => {
-      if (chatOpen) {
-        if (e.code === 'Enter') {
-          const inp = document.getElementById('chat-input'), txt = inp.value.trim();
-          if (txt) (ws && ws.readyState === WebSocket.OPEN) ? wsSendMsg({ type: 'chat', text: txt }) : addChat('Я', txt);
-          inp.value = ''; inp.style.display = 'none'; chatOpen = false;
-          renderer.domElement.requestPointerLock();
-        } else if (e.code === 'Escape') { document.getElementById('chat-input').style.display = 'none'; chatOpen = false; }
-        return;
-      }
-
-      keys[e.code] = true;
-      if (e.code.startsWith('Digit')) {
-        const i = parseInt(e.code.replace('Digit', ''), 10) - 1;
-        if (i >= 0 && i < 9) { selectedSlot = i; renderHotbar(); }
-      }
-      if (e.code === 'F5') {
-        e.preventDefault();
-        camMode = (camMode + 1) % 3;
-        document.getElementById('cam-mode-label').textContent = 'Камера: ' + ['1-е лицо', '3-е лицо (сзади)', '2-е лицо (спереди)'][camMode];
-      }
-      if (e.code === 'KeyE' && document.getElementById('start-overlay').classList.contains('hidden') && !settingsOpen) {
-        craftOpen = !craftOpen;
-        document.getElementById('craft-overlay').classList.toggle('hidden', !craftOpen);
-        if (craftOpen) { renderCraftUI(); document.exitPointerLock?.(); }
-        else { updateCursorEl(); renderer.domElement.requestPointerLock(); }
-      }
-      if (e.code === 'KeyM' && document.getElementById('start-overlay').classList.contains('hidden') && !craftOpen) {
-        settingsOpen = !settingsOpen;
-        document.getElementById('settings-overlay').classList.toggle('hidden', !settingsOpen);
-        if (settingsOpen) document.exitPointerLock?.(); else renderer.domElement.requestPointerLock();
-      }
-      if (e.code === 'KeyT' && locked) {
-        e.preventDefault(); chatOpen = true;
-        const inp = document.getElementById('chat-input'); inp.style.display = 'block'; inp.focus();
-        document.exitPointerLock?.();
+    document.addEventListener('pointerlockchange', () => {
+      locked = document.pointerLockElement === renderer.domElement;
+      if (!locked && started && !craftOpen && !settingsOpen && !skinOpen && !chatOpen && document.getElementById('win-overlay').classList.contains('hidden')) {
+        pauseOpen = true;
+        document.getElementById('pause-overlay').classList.remove('hidden');
+      } else if (locked) {
+        pauseOpen = false;
+        document.getElementById('pause-overlay').classList.add('hidden');
       }
     });
-    window.addEventListener('keyup', e => keys[e.code] = false);
-    window.addEventListener('wheel', e => { if (!locked) return; selectedSlot = (selectedSlot + (e.deltaY > 0 ? 1 : -1) + 9) % 9; renderHotbar(); });
+
+    window.addEventListener('keydown', e => {
+      if (chatOpen) {
+        if (e.code==='Enter') {
+          const inp=document.getElementById('chat-input'), txt=inp.value.trim();
+          if (txt) (ws&&ws.readyState===WebSocket.OPEN)?wsSendMsg({type:'chat',text:txt}):addChat('Я',txt);
+          inp.value=''; inp.style.display='none'; chatOpen=false; requestLock();
+        } else if (e.code==='Escape') { document.getElementById('chat-input').style.display='none'; chatOpen=false; requestLock(); }
+        return;
+      }
+      keys[e.code] = true;
+      if (e.code.startsWith('Digit')) { const i=parseInt(e.code.replace('Digit',''),10)-1; if(i>=0&&i<9){ selectedSlot=i; renderHotbar(); } }
+      if (e.code==='F5') { e.preventDefault(); camMode=(camMode+1)%3; document.getElementById('cam-mode-label').textContent='Камера: '+['1-е лицо','3-е лицо (сзади)','2-е лицо (спереди)'][camMode]; }
+      if (e.code==='KeyE' && started && !settingsOpen && !skinOpen) { if (craftOpen) closeCraft(); else openCraft(2); }
+      if (e.code==='KeyM' && started && !craftOpen && !skinOpen) {
+        settingsOpen = !settingsOpen; document.getElementById('settings-overlay').classList.toggle('hidden', !settingsOpen);
+        if (settingsOpen) document.exitPointerLock?.(); else requestLock();
+      }
+      if (e.code==='KeyT' && locked) {
+        e.preventDefault(); chatOpen=true; const inp=document.getElementById('chat-input'); inp.style.display='block'; inp.focus(); document.exitPointerLock?.();
+      }
+    });
+    window.addEventListener('keyup', e => keys[e.code]=false);
+    window.addEventListener('wheel', e => { if(!locked) return; selectedSlot=(selectedSlot+(e.deltaY>0?1:-1)+9)%9; renderHotbar(); });
     window.addEventListener('mousemove', e => {
       if (!locked) return;
       player.yaw -= e.movementX * 0.0022;
-      player.pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, player.pitch - e.movementY * 0.0022));
+      player.pitch = Math.max(-Math.PI/2+0.01, Math.min(Math.PI/2-0.01, player.pitch - e.movementY*0.0022));
     });
     window.addEventListener('mousedown', e => {
       if (!locked) return;
-      if (e.button === 0) {
-        if (currentDim === 'end' && bossState.alive) {
-          raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-          if (raycaster.intersectObjects(bossGroup.children, true).length && camera.position.distanceTo(bossGroup.position) < 14) {
-            playTone(170, 0.12, 'sawtooth', 0.09);
-            if (ws && ws.readyState === WebSocket.OPEN) wsSendMsg({ type: 'hitBoss', dmg: player.damage });
-            else {
-              bossState.hp = Math.max(0, bossState.hp - player.damage); updateBossUI();
-              if (bossState.hp <= 0) { bossState.alive = false; updateBossUI(); showWin('Ты'); }
-            }
+      if (e.button===0) {
+        if (currentDim==='end' && bossState.alive) {
+          raycaster.setFromCamera({x:0,y:0}, camera);
+          if (raycaster.intersectObjects(bossGroup.children,true).length && camera.position.distanceTo(bossGroup.position)<14) {
+            playTone(170,0.12,'sawtooth',0.09);
+            if (ws&&ws.readyState===WebSocket.OPEN) wsSendMsg({type:'hitBoss',dmg:player.damage});
+            else { bossState.hp=Math.max(0,bossState.hp-player.damage); updateBossUI(); if(bossState.hp<=0){bossState.alive=false;updateBossUI();showWin('Ты');} }
             return;
           }
         }
-        isBreaking = true;
-      } else if (e.button === 2) {
-        raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-        const hits = raycaster.intersectObjects(Array.from(meshes.values()));
+        isBreaking=true;
+      } else if (e.button===2) {
         const slot = inv[selectedSlot];
-        if (hits.length && slot && slot.count > 0 && slot.id < 100) {
-          const n = hits[0].face.normal;
-          const tx = hits[0].object.userData.x + n.x, ty = hits[0].object.userData.y + n.y, tz = hits[0].object.userData.z + n.z;
-          if (!(tx === Math.floor(player.x) && tz === Math.floor(player.z) && (ty === Math.floor(player.y) || ty === Math.floor(player.y - 1)))) {
-            setBlock(tx, ty, tz, slot.id, true);
-            slot.count--; if (slot.count === 0) slot.id = 0;
-            saveInv(); renderHotbar(); playTone(260, 0.06, 'square');
+        // Еда
+        if (slot && slot.count>0 && ITEM_INFO[slot.id]?.type==='food' && player.hp < player.maxHp) {
+          player.hp = Math.min(player.maxHp, player.hp + ITEM_INFO[slot.id].heal);
+          slot.count--; if(slot.count===0) slot.id=0;
+          saveInv(); renderHotbar(); renderHearts(); playTone(480,0.1,'triangle'); return;
+        }
+        raycaster.setFromCamera({x:0,y:0}, camera);
+        const hits = raycaster.intersectObjects(Array.from(meshes.values()));
+        if (hits.length) {
+          const ud = hits[0].object.userData;
+          if (ud.id === BLOCK.CRAFTING_TABLE) { openCraft(3); return; }
+          if (slot && slot.count>0 && slot.id<100) {
+            const n = hits[0].face.normal;
+            const tx=ud.x+n.x, ty=ud.y+n.y, tz=ud.z+n.z;
+            if (!(tx===Math.floor(player.x)&&tz===Math.floor(player.z)&&(ty===Math.floor(player.y)||ty===Math.floor(player.y-1)))) {
+              setBlock(tx,ty,tz,slot.id,true); slot.count--; if(slot.count===0) slot.id=0;
+              saveInv(); renderHotbar(); playTone(260,0.06,'square');
+            }
           }
         }
       }
     });
-    window.addEventListener('mouseup', e => { if (e.button === 0) { isBreaking = false; breakProgress = 0; } });
+    window.addEventListener('mouseup', e => { if(e.button===0){ isBreaking=false; breakProgress=0; crackMesh.visible=false; } });
     window.addEventListener('contextmenu', e => e.preventDefault());
-    document.addEventListener('pointerlockchange', () => locked = document.pointerLockElement === renderer.domElement);
 
-    // Кнопки UI
+    // Кнопки
     document.getElementById('play-btn').onclick = () => {
-      document.getElementById('start-overlay').classList.add('hidden');
+      started = true; document.getElementById('start-overlay').classList.add('hidden');
       connectMultiplayer(document.getElementById('nick-input').value.trim() || 'SuperFonya');
-      renderer.domElement.requestPointerLock();
+      requestLock();
     };
-    document.getElementById('open-settings-start').onclick = () => {
-      settingsOpen = true; document.getElementById('settings-overlay').classList.remove('hidden');
+    document.getElementById('resume-btn').onclick = () => { pauseOpen=false; document.getElementById('pause-overlay').classList.add('hidden'); requestLock(); };
+    document.getElementById('pause-fs-btn').onclick = toggleFullscreen;
+    document.getElementById('open-settings-start').onclick = document.getElementById('pause-settings-btn').onclick = () => {
+      settingsOpen=true; pauseOpen=false; document.getElementById('pause-overlay').classList.add('hidden'); document.getElementById('settings-overlay').classList.remove('hidden');
     };
     document.getElementById('close-settings-btn').onclick = () => {
-      settingsOpen = false; document.getElementById('settings-overlay').classList.add('hidden');
-      if (document.getElementById('start-overlay').classList.contains('hidden')) renderer.domElement.requestPointerLock();
+      settingsOpen=false; document.getElementById('settings-overlay').classList.add('hidden'); requestLock();
     };
-    document.getElementById('reset-save-btn').onclick = () => {
-      localStorage.removeItem('mc67_inv'); inv = JSON.parse(JSON.stringify(DEFAULT_INV)); renderHotbar();
+    document.getElementById('open-skin-start').onclick = document.getElementById('pause-skin-btn').onclick = () => {
+      skinOpen=true; pauseOpen=false; document.getElementById('pause-overlay').classList.add('hidden'); document.getElementById('skin-overlay').classList.remove('hidden');
+      if (!skinScene) initSkinEditor();
     };
-    document.getElementById('close-craft-btn').onclick = () => {
-      craftOpen = false; document.getElementById('craft-overlay').classList.add('hidden');
-      updateCursorEl(); renderer.domElement.requestPointerLock();
+    document.getElementById('close-skin-btn').onclick = () => { skinOpen=false; document.getElementById('skin-overlay').classList.add('hidden'); requestLock(); };
+    document.getElementById('reset-skin-btn').onclick = () => {
+      mySkin = JSON.parse(JSON.stringify(DEFAULT_SKIN)); localStorage.setItem('mc67_skin', JSON.stringify(mySkin));
+      applySkinToModel(skinModel); applySkinToModel(myModel); renderSkinPaint();
     };
-    document.getElementById('continue-btn').onclick = () => {
-      document.getElementById('win-overlay').classList.add('hidden'); renderer.domElement.requestPointerLock();
-    };
+    document.getElementById('reset-save-btn').onclick = () => { inv=emptyInv(); saveInv(); renderHotbar(); };
+    document.getElementById('close-craft-btn').onclick = closeCraft;
+    document.getElementById('toggle-recipes-btn').onclick = () => document.getElementById('recipe-book').classList.toggle('hidden');
+    document.getElementById('continue-btn').onclick = () => { document.getElementById('win-overlay').classList.add('hidden'); requestLock(); };
     document.getElementById('respawn-boss-btn').onclick = () => {
-      document.getElementById('win-overlay').classList.add('hidden');
-      bossState.hp = bossState.maxHp; bossState.alive = true; updateBossUI();
-      wsSendMsg({ type: 'respawnBoss' }); renderer.domElement.requestPointerLock();
+      document.getElementById('win-overlay').classList.add('hidden'); bossState.hp=bossState.maxHp; bossState.alive=true; updateBossUI(); wsSendMsg({type:'respawnBoss'}); requestLock();
     };
 
     document.getElementById('opt-fps').value = settings.fpsCap;
-    document.getElementById('opt-vsync').value = settings.vsync ? '1' : '0';
+    document.getElementById('opt-vsync').value = settings.vsync?'1':'0';
     document.getElementById('opt-shader').value = settings.shader;
     document.getElementById('opt-dist').value = settings.viewDist;
     document.getElementById('opt-dist-val').textContent = settings.viewDist;
-
-    document.getElementById('opt-fps').onchange = e => { settings.fpsCap = Number(e.target.value); applySettings(); };
-    document.getElementById('opt-vsync').onchange = e => { settings.vsync = e.target.value === '1'; applySettings(); };
-    document.getElementById('opt-shader').onchange = e => { settings.shader = e.target.value; applySettings(); };
-    document.getElementById('opt-dist').oninput = e => {
-      settings.viewDist = Number(e.target.value);
-      document.getElementById('opt-dist-val').textContent = settings.viewDist;
-      applySettings();
-    };
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    document.getElementById('opt-fps').onchange = e => { settings.fpsCap=Number(e.target.value); applySettings(); };
+    document.getElementById('opt-vsync').onchange = e => { settings.vsync=e.target.value==='1'; applySettings(); };
+    document.getElementById('opt-shader').onchange = e => { settings.shader=e.target.value; applySettings(); };
+    document.getElementById('opt-dist').oninput = e => { settings.viewDist=Number(e.target.value); document.getElementById('opt-dist-val').textContent=settings.viewDist; applySettings(); };
+    window.addEventListener('resize', () => { camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); });
 
     // =========================
-    // 10. ГЛАВНЫЙ ЦИКЛ (FPS CAP + V-SYNC + ФИЗИКА)
+    // 10. ГЛАВНЫЙ ЦИКЛ
     // =========================
-    let lastTime = performance.now(), fpsFrames = 0, fpsTimer = 0, curFps = 0, netTimer = 0, walkAnim = 0;
-
+    let lastTime=performance.now(), fpsFrames=0, fpsTimer=0, curFps=0, netTimer=0, walkAnim=0;
     function scheduleNext() {
       if (settings.vsync) requestAnimationFrame(loop);
-      else setTimeout(() => loop(performance.now()), settings.fpsCap > 0 ? Math.max(1, Math.floor(1000 / settings.fpsCap)) : 1);
+      else setTimeout(()=>loop(performance.now()), settings.fpsCap>0?Math.max(1,Math.floor(1000/settings.fpsCap)):1);
     }
 
     function loop(now) {
       scheduleNext();
-      const minFrameMs = settings.fpsCap > 0 ? 1000 / settings.fpsCap : 0;
-      if (settings.vsync && minFrameMs > 0 && now - lastTime < minFrameMs - 1) return;
+      const minFrameMs = settings.fpsCap>0 ? 1000/settings.fpsCap : 0;
+      if (settings.vsync && minFrameMs>0 && now-lastTime < minFrameMs-1) return;
+      const dt = Math.min((now-lastTime)/1000, 0.05); lastTime=now;
+      fpsFrames++; fpsTimer+=dt; if (fpsTimer>=0.5){ curFps=Math.round(fpsFrames/fpsTimer); fpsFrames=0; fpsTimer=0; }
+      if (portalCooldown>0) portalCooldown-=dt;
 
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
+      // Интерполяция и анимации других игроков
+      remotePlayers.forEach(rp => {
+        const dx = rp.tx - rp.model.position.x, dz = rp.tz - rp.model.position.z;
+        const speed = Math.hypot(dx, dz) / Math.max(dt, 0.001);
+        rp.model.position.x += dx * Math.min(1, dt * 16);
+        rp.model.position.y += (rp.ty - rp.model.position.y) * Math.min(1, dt * 16);
+        rp.model.position.z += dz * Math.min(1, dt * 16);
+        rp.model.rotation.y = rp.tyaw;
+        if (speed > 0.25) {
+          rp.walkPhase += dt * Math.min(speed, 8) * 2.2;
+          const sw = Math.sin(rp.walkPhase) * 0.65;
+          rp.model.userData.legL.rotation.x = sw; rp.model.userData.legR.rotation.x = -sw;
+          rp.model.userData.armL.rotation.x = -sw; rp.model.userData.armR.rotation.x = sw;
+        } else {
+          rp.model.userData.legL.rotation.x *= 0.8; rp.model.userData.legR.rotation.x *= 0.8;
+          rp.model.userData.armL.rotation.x *= 0.8; rp.model.userData.armR.rotation.x *= 0.8;
+        }
+      });
 
-      fpsFrames++; fpsTimer += dt;
-      if (fpsTimer >= 0.5) { curFps = Math.round(fpsFrames / fpsTimer); fpsFrames = 0; fpsTimer = 0; }
-
-      if (portalCooldown > 0) portalCooldown -= dt;
-
-      // Анимация меню на фоне
-      if (!document.getElementById('start-overlay').classList.contains('hidden')) {
-        const a = now * 0.00018;
-        camera.position.set(Math.cos(a) * 18, 17, Math.sin(a) * 18);
+      if (!started) {
+        const a = now * 0.00016;
+        camera.position.set(Math.cos(a)*18, 17, Math.sin(a)*18);
         camera.lookAt(0, 9, -4);
-        renderer.render(scene, camera);
-        return;
+        renderer.render(scene, camera); return;
       }
 
-      // Анимация дракона (только в Энде)
-      if (currentDim === 'end' && bossState.alive) {
-        bossState.angle += dt * 0.55;
-        bossState.x = Math.cos(bossState.angle) * 10;
-        bossState.z = Math.sin(bossState.angle * 0.85) * 9;
-        bossState.y = 16 + Math.sin(bossState.angle * 2) * 2.5;
-        bossGroup.position.set(bossState.x, bossState.y, bossState.z);
+      if (currentDim==='end' && bossState.alive) {
+        bossState.angle += dt*0.55;
+        bossState.x=Math.cos(bossState.angle)*10; bossState.z=Math.sin(bossState.angle*0.85)*9; bossState.y=16+Math.sin(bossState.angle*2)*2.5;
+        bossGroup.position.set(bossState.x,bossState.y,bossState.z);
         bossGroup.rotation.y = Math.atan2(Math.sin(bossState.angle), Math.cos(bossState.angle));
-        wingL.rotation.z = Math.sin(now * 0.009) * 0.45;
-        wingR.rotation.z = -wingL.rotation.z;
+        wingL.rotation.z = Math.sin(now*0.009)*0.45; wingR.rotation.z = -wingL.rotation.z;
       }
 
       if (locked) {
-        const feetBlock = getBlock(Math.floor(player.x), Math.floor(player.y - 0.8), Math.floor(player.z));
-        const inWater = feetBlock === BLOCK.WATER;
-        const inLava = feetBlock === BLOCK.LAVA;
-        if (portalCooldown <= 0) {
-          if (feetBlock === BLOCK.PORTAL_NETHER) switchDimension(currentDim === 'nether' ? 'overworld' : 'nether');
-          else if (feetBlock === BLOCK.PORTAL_END) switchDimension(currentDim === 'end' ? 'overworld' : 'end');
+        const feet = getBlock(Math.floor(player.x), Math.floor(player.y-0.8), Math.floor(player.z));
+        const inWater = feet===BLOCK.WATER, inLava = feet===BLOCK.LAVA;
+        if (portalCooldown<=0) {
+          if (feet===BLOCK.PORTAL_NETHER) switchDimension(currentDim==='nether'?'overworld':'nether');
+          else if (feet===BLOCK.PORTAL_END) switchDimension(currentDim==='end'?'overworld':'end');
         }
-        if (inLava && Math.random() < dt * 2) {
-          player.hp = Math.max(0, player.hp - 1); renderHearts(); playTone(110, 0.1, 'sawtooth', 0.06);
-        }
+        if (inLava && Math.random()<dt*2) { player.hp=Math.max(0,player.hp-1); renderHearts(); playTone(110,0.1,'sawtooth',0.06); }
 
-        const speed = keys['ShiftLeft'] ? 6.8 : (keys['KeyC'] ? 2.4 : 4.6);
-        let mx = 0, mz = 0;
-        if (keys['KeyW']) mz -= 1; if (keys['KeyS']) mz += 1;
-        if (keys['KeyA']) mx -= 1; if (keys['KeyD']) mx += 1;
-        const moving = mx !== 0 || mz !== 0;
-        if (moving) { const l = Math.hypot(mx, mz); mx /= l; mz /= l; walkAnim += dt * speed * 2.2; }
+        const speed = keys['ShiftLeft']?6.8:(keys['KeyC']?2.4:4.6);
+        let mx=0, mz=0;
+        if(keys['KeyW'])mz-=1; if(keys['KeyS'])mz+=1; if(keys['KeyA'])mx-=1; if(keys['KeyD'])mx+=1;
+        const moving = mx!==0 || mz!==0;
+        if (moving) { const l=Math.hypot(mx,mz); mx/=l; mz/=l; walkAnim+=dt*speed*2.2; }
+        const sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
+        const vx=(mx*cos+mz*sin)*speed, vz=(mz*cos-mx*sin)*speed;
+        if (!collidesPlayer(player.x+vx*dt,player.y,player.z)) player.x+=vx*dt;
+        if (!collidesPlayer(player.x,player.y,player.z+vz*dt)) player.z+=vz*dt;
 
-        const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-        const vx = (mx * cos + mz * sin) * speed, vz = (mz * cos - mx * sin) * speed;
-        if (!collidesPlayer(player.x + vx * dt, player.y, player.z)) player.x += vx * dt;
-        if (!collidesPlayer(player.x, player.y, player.z + vz * dt)) player.z += vz * dt;
-
-        if (inWater || inLava) {
-          player.vy -= 5.5 * dt; player.vy = Math.max(player.vy, -3);
-          if (keys['Space']) player.vy = 3.8;
-        } else {
-          player.vy -= 26 * dt;
-          if (keys['Space'] && player.onGround) { player.vy = 8.4; player.onGround = false; playTone(320, 0.05, 'triangle', 0.03); }
-        }
-
-        const nextY = player.y + player.vy * dt;
-        if (collidesPlayer(player.x, nextY, player.z)) {
-          if (player.vy < 0) {
-            if (!inWater && player.highestY - player.y > 5.5) {
-              player.hp = Math.max(0, player.hp - Math.floor((player.highestY - player.y) - 4));
-              renderHearts(); playTone(120, 0.14, 'sawtooth', 0.08);
-            }
-            player.onGround = true; player.highestY = player.y;
+        if (inWater||inLava) { player.vy-=5.5*dt; player.vy=Math.max(player.vy,-3); if(keys['Space'])player.vy=3.8; }
+        else { player.vy-=26*dt; if(keys['Space']&&player.onGround){ player.vy=8.4; player.onGround=false; playTone(320,0.05,'triangle',0.03); } }
+        const nextY = player.y + player.vy*dt;
+        if (collidesPlayer(player.x,nextY,player.z)) {
+          if (player.vy<0) {
+            if (!inWater && player.highestY-player.y>5.5) { player.hp=Math.max(0,player.hp-Math.floor((player.highestY-player.y)-4)); renderHearts(); playTone(120,0.14,'sawtooth',0.08); }
+            player.onGround=true; player.highestY=player.y;
           }
-          player.vy = 0;
-        } else {
-          player.y = nextY; player.onGround = false;
-          if (player.y > player.highestY) player.highestY = player.y;
-        }
+          player.vy=0;
+        } else { player.y=nextY; player.onGround=false; if(player.y>player.highestY) player.highestY=player.y; }
 
-        if (player.hp <= 0 || player.y < -12) {
-          player.hp = player.maxHp; renderHearts();
-          player.x = 0; player.y = 13; player.z = 2; player.vy = 0;
-        }
+        if (player.hp<=0 || player.y<-12) { player.hp=player.maxHp; renderHearts(); player.x=0; player.y=13; player.z=2; player.vy=0; }
 
-        // Обновление модельки игрока и камеры F5
-        myModel.position.set(player.x, player.y - 1.62, player.z);
+        myModel.position.set(player.x, player.y-1.62, player.z);
         myModel.rotation.y = player.yaw;
         myModel.visible = camMode !== 0;
-        const swing = moving ? Math.sin(walkAnim) * 0.65 : 0;
-        myModel.userData.legL.rotation.x = swing;
-        myModel.userData.legR.rotation.x = -swing;
-        myModel.userData.armL.rotation.x = -swing;
-        myModel.userData.armR.rotation.x = isBreaking ? Math.sin(now * 0.025) * 1.1 : swing;
+        const sw = moving ? Math.sin(walkAnim)*0.65 : 0;
+        myModel.userData.legL.rotation.x=sw; myModel.userData.legR.rotation.x=-sw;
+        myModel.userData.armL.rotation.x=-sw; myModel.userData.armR.rotation.x=isBreaking?Math.sin(now*0.025)*1.1:sw;
 
-        if (camMode === 0) {
+        if (camMode===0) {
           camera.position.set(player.x, player.y, player.z);
-          camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
+          camera.rotation.order = 'YXZ';
+          camera.rotation.set(player.pitch, player.yaw, 0); // Без наклона!
         } else {
-          const dist = camMode === 1 ? 4.2 : -4.2;
-          const cx = player.x + Math.sin(player.yaw) * dist;
-          const cz = player.z + Math.cos(player.yaw) * dist;
-          const cy = player.y + (camMode === 1 ? 1.1 : 0.6);
-          camera.position.set(cx, cy, cz);
-          camera.lookAt(player.x, player.y - 0.1, player.z);
+          const dist = camMode===1 ? 4.2 : -4.2;
+          camera.position.set(player.x+Math.sin(player.yaw)*dist, player.y+(camMode===1?1.1:0.6), player.z+Math.cos(player.yaw)*dist);
+          camera.lookAt(player.x, player.y-0.1, player.z);
+          camera.rotation.z = 0;
         }
 
-        // Рейкаст и ломание блока
-        raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+        // Рейкаст + трещины + разная скорость ломания
+        raycaster.setFromCamera({x:0,y:0}, camera);
         const hits = raycaster.intersectObjects(Array.from(meshes.values()));
         if (hits.length) {
-          const { x, y, z, id } = hits[0].object.userData;
-          selMesh.position.set(x + 0.5, y + 0.5, z + 0.5); selMesh.visible = true;
-          const tk = keyOf(x, y, z);
-          if (tk !== lastTargetKey) { breakProgress = 0; lastTargetKey = tk; }
-          if (isBreaking && id !== BLOCK.BEDROCK) {
-            breakProgress += (dt * player.mineSpeed) / (BLOCK_INFO[id]?.hard || 1);
+          const { x,y,z,id } = hits[0].object.userData;
+          selMesh.position.set(x+0.5,y+0.5,z+0.5); selMesh.visible=true;
+          const tk = keyOf(x,y,z);
+          if (tk!==lastTargetKey) { breakProgress=0; crackMesh.visible=false; lastTargetKey=tk; }
+          if (isBreaking && id!==BLOCK.BEDROCK) {
+            const info = BLOCK_INFO[id] || { hard: 1, tool: 'none' };
+            const mult = (player.toolType === info.tool) ? player.toolMult : 1;
+            breakProgress += (dt * mult) / info.hard;
+            const stage = Math.min(9, Math.floor(breakProgress * 10));
+            crackMesh.material = CRACK_MATS[stage];
+            crackMesh.position.set(x+0.5,y+0.5,z+0.5); crackMesh.visible = true;
             if (breakProgress >= 1) {
-              setBlock(x, y, z, BLOCK.AIR, true);
-              addItem(id === BLOCK.STONE ? BLOCK.COBBLE : id, 1);
-              playTone(160, 0.07, 'square', 0.05); breakProgress = 0;
+              const drop = info.drop !== undefined ? info.drop : id;
+              setBlock(x,y,z,BLOCK.AIR,true);
+              if (drop > 0) addItem(drop, 1);
+              playTone(160,0.07,'square',0.05); breakProgress=0; crackMesh.visible=false;
             }
-          }
-        } else { selMesh.visible = false; breakProgress = 0; }
+          } else { crackMesh.visible=false; }
+        } else { selMesh.visible=false; crackMesh.visible=false; breakProgress=0; }
 
         document.getElementById('coords').textContent = `XYZ: ${Math.floor(player.x)} / ${Math.floor(player.y)} / ${Math.floor(player.z)} | FPS: ${curFps}`;
 
+        // Отправка позиции 30 раз в секунду
         netTimer += dt;
-        if (ws && ws.readyState === WebSocket.OPEN && netTimer > 0.05) {
+        if (ws && ws.readyState===WebSocket.OPEN && netTimer >= 1/30) {
           netTimer = 0;
-          wsSendMsg({ type: 'move', x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch });
+          wsSendMsg({ type:'move', x:player.x, y:player.y, z:player.z, yaw:player.yaw, pitch:player.pitch });
         }
       }
 
       renderer.render(scene, camera);
     }
 
-    // Старт: автогенерация мира сразу при загрузке
     applySettings();
     generateAllDimensions();
     rebuildCurrentDimMeshes();
